@@ -179,6 +179,8 @@ describe('UserService.update', () => { /* 相關測試 */ });
 
 **不得將快照視為斷言而捨棄斷言，亦不得因具有斷言而捨棄快照。**
 
+> ⚠️ **虛假測試紅線**：除了**專門為了快照而做的測試**（特定意圖例外，見下方第 3 點）以外，**沒有進行驗證斷言的快照就是虛假測試（Fake Test）**——它只記錄當下輸出、未驗證任何行為契約，執行 `--updateSnapshot` 即可讓實質錯誤靜默通過，等於從未測試。
+
 快照與明確斷言各司其職，兩者相輔相成，不可偏廢：
 
 1. **不得將快照視為斷言而捨棄斷言**
@@ -292,12 +294,69 @@ expect(result).toMatchSnapshot({
 參閱：
 - [Asymmetric matchers - Expect · Jest](https://jestjs.io/docs/expect#asymmetric-matchers)
 
+#### 快照內容標準化 / Snapshot Normalization
+
+**快照內容應進行標準化 (Normalize)，防止變動性資料 (Volatile Data) 或環境路徑導致快照不穩定。**
+
+未經標準化的快照會因執行環境不同（使用者目錄、專案絕對路徑、暫存目錄）或每次執行產生不同值（時間戳、隨機 ID、UUID、PID、Port）而頻繁變動，導致：
+
+- CI 與本機、不同使用者機器之間產生無意義的快照差異
+- `--updateSnapshot` 淪為例行公事，快照失去回歸檢測能力
+- 真正的行為變更淹沒在環境雜訊中，易被盲目接受
+
+##### 標準化時機
+
+優先在**產生快照前**標準化輸入資料 (Capture-time Normalization)，而非事後編輯 `.snap` 檔案（事後編輯會在下次執行時被覆寫，且難以審查）：
+
+1. **環境路徑標準化**：將環境相依路徑替換為固定佔位符 (Placeholder)，保持語意可讀
+   - 暫存目錄 → `<tmpdir>`
+   - `node_modules` 安裝位置 → `<node_modules>/`
+   - 專案根目錄 / Workspace 根 → `<workspace>/`
+   - 版本管理工具的 shell 目錄、使用者 Home 等 → 對應固定標記
+2. **變動性資料標準化**：時間戳、隨機 ID、UUID、PID、Port 等
+   - 序列化前替換為固定佔位符
+   - 或交由 Property Matchers / Asymmetric matcher 處理（見上方章節）
+
+##### 共用標準化 Helper
+
+標準化邏輯應集中於測試端共用 helper（如 `test/lib/normalizePathForSnapshot.ts`），避免各測試檔各自實作正則而維護不一致：
+
+```typescript
+// ✅ 共用 helper：統一將環境相依路徑替換為佔位符
+export function _normalizePathForSnapshot(path: string): string
+{
+	if (!path?.length)
+	{
+		return path;
+	}
+
+	return normalize(path)
+		.replace(normalize(tmpdir()), '<tmpdir>')
+		.replace(/^.+node_modules\//, '<node_modules>/')
+		.replace(/^.+my-workspace\//, '<workspace>/');
+}
+
+// ✅ 測試：標準化後再比對快照
+test('should resolve dependency path', () => {
+	const result = resolveDependency('lodash');
+
+	expect(_normalizePathForSnapshot(result.path)).toMatchSnapshot();
+});
+```
+
+##### 注意事項
+
+- 佔位符應標明原路徑類別（如 `<tmpdir>` 而非刪減字元），維持快照可讀性與可審查性
+- 標準化只消除**環境雜訊**，不得掩蓋真實的行為差異（如不應一併正則抹除業務上應固定的路徑片段）
+- 變動性資料若屬「應驗證的關注點」（如產出 UUID 的格式），應以 Property Matchers 驗證其型別/格式，而非一律標準化掉
+
 #### 注意事項
 
-- **不得將快照視為斷言而捨棄斷言**：核心關注點必須有明確斷言或 property matchers 保護，防止 `--updateSnapshot` 盲目更新
+- **沒有驗證斷言的快照就是虛假測試**：除專門為了快照而做的測試（探索性記錄等特定意圖）外，快照必須搭配明確斷言或 property matchers，防止 `--updateSnapshot` 盲目更新
 - **不得因具有斷言而捨棄快照**：除特定意圖外，應讓快照承擔全量結構檢測，斷言則專注於關注點（優先使用部分斷言而非全量斷言）
 - Snapshot 應定期審查，避免過時或錯誤的 snapshot 被接受
 - 對於動態資料（如時間戳、隨機 ID），應先處理或使用 Asymmetric matcher 再比對
+- **快照內容應標準化**：環境路徑與變動性資料須於產生快照前以共用 helper 替換為固定佔位符（如 `<tmpdir>`、`<workspace>/`），防止跨環境快照不穩定
 - 避免過度使用 snapshot，簡單的單純純量值比對仍使用傳統 matcher
 - 重要欄位應使用 property matchers 或部分斷言明確驗證，而非完全依賴 snapshot
 - 發生錯誤時應能輕鬆比對錯誤的值與鍵值，了解是哪一個鍵值不正確
