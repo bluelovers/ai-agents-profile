@@ -966,53 +966,25 @@ type IFlagInput = (boolean & {}) | true;
 
 #### ✅ Strengthen Narrowing with Guard Functions: `is` vs `asserts`
 
-Runtime validation and compile-time narrowing must live in the **same function**: a shared guard function is the single source of truth — callers never re-implement the check by hand, and never paper over the type with `as T`. TypeScript offers two signatures for it, and **`asserts` is the stronger one**.
-
-| | `is` (Type Predicate) | `asserts` (Assertion Function) |
-|---|---|---|
-| Signature | `function f(x: unknown): x is T` | `function f(x: unknown): asserts x is T` |
-| How callers consume it | must be a condition: `if (f(x)) …` | plain statement: `f(x);` |
-| Narrowing scope | only that branch | **the entire remainder of the scope** |
-| Failure path | caller must handle the `false` branch | throws → fail-fast; whatever runs next is guaranteed narrow |
-| Body with no real check | still needs `return true` **plus** an `if` at every call site | still narrows — a centralized named cast |
-
-##### ❌ `is` alone: narrowing dies at the end of the branch
+Runtime validation and compile-time narrowing must live in the **same function** — a shared guard is the single source of truth; callers never re-implement the check, and never paper over the type with `as T`. TypeScript offers two signatures, and **`asserts` is the stronger one**: `is` only narrows where its boolean is consumed, while `asserts` narrows the entire remainder of the scope — it also re-establishes narrowing when plain inference gives up:
 
 ```typescript
-function typeNarrowed<T>(actual: unknown, isValid?: (v: unknown) => boolean): actual is T { /* … */ }
+export type IPathStepNormalizeResult =
+    | { ok: true; step: INormStep }
+    | { ok: false; error: string };
 
-if (typeNarrowed<string>(value)) {
-    value.toUpperCase(); // ✅ narrowed inside this branch
+// ❌ relation erased — even when ok === false at runtime, error is not derived as string
+if (obj.ok === false && obj.error) {
+    obj.error; // ❌ still not `string`
 }
-value.toUpperCase(); // ❌ back to unknown — every call site must rebuild the same `if`
-```
 
-##### ✅ `asserts`: one call narrows every line below it
-
-```typescript
-function typePredicates<T>(actual: unknown, isValid?: (v: unknown) => boolean, message?: string): asserts actual is T { /* … throws AssertionError on failure */ }
-
-typePredicates<string>(value, v => typeof v === 'string');
-value.toUpperCase(); // ✅ narrowed below, no `if` wrapper, throws on failure
-```
-
-**What `asserts` solves that `is` cannot:**
-
-1. **Narrowing without control-flow scaffolding** — the narrowing is a side effect of the call. `is` only narrows where its boolean is consumed, so guard-clause / early-throw structure has to be re-written at every call site, and one forgotten branch silently leaves the value wide.
-2. **Check + narrow in a single step** — `is` forces every caller to branch *and* decide what to do with the `false` path; `asserts` collapses both into one fail-fast statement.
-3. **Internal pseudo-assertions with no real check** — even a body that asserts *nothing* still narrows, which makes it a centralized, named replacement for scattered `as T`:
-
-```typescript
-// ⚠️ Compile-time only: the body performs no runtime assertion — a promise, not a proof
-function assertIsString(actual: unknown): asserts actual is string {
-    // intentionally empty: trusted internal invariant
+// ✅ `asserts` re-attaches the relation: one call, everything below is narrow
+function assertNotNormalized(r: IPathStepNormalizeResult): asserts r is Extract<IPathStepNormalizeResult, { ok: false }> {
+    if (r.ok) throw new TypeError('expected a failed normalize result');
 }
 ```
 
-**Constraints & cautions:**
-- An assertion call target must be **explicitly typed** — a `function` declaration is fine; a `const` arrow function needs an explicit `: (x: unknown) => asserts x is T` annotation (TypeScript cannot infer `asserts`).
-- A no-op `asserts` body changes nothing at runtime: reserve it for internal invariants you actually control, never to silence validation of untrusted/external data, and document the intent at the declaration site.
-- The companion package **`ts-type-predicates`** ships this exact pair — `typeNarrowed` (`is`, returns the boolean) and `typePredicates` (`asserts`, throws an `AssertionError` on failure, with an option to narrow without throwing).
+> 📚 **Full rules with ❌/✅ examples and constraints (`is` vs `asserts` comparison table, branch-scope narrowing, pseudo-assertions with no real check, explicit-typing requirements, `ts-type-predicates`)**: [Guard Functions: `is` vs `asserts`](./references/guard-narrowing-is-asserts.md)
 
 #### 🚫 Hard Rule: No Gratuitous `| null` — `?:` / `| undefined` Is the Default Optionality Model
 
