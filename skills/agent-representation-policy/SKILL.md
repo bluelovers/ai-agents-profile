@@ -17,7 +17,7 @@ description: |-
   或確認訊息是否正確送出時被動接觸到的，皆允許。
   Prohibits impersonating the user, making unauthorized commitments, or polling for replies after delivery.
 
-  當使用者提及包含但不限於以下關鍵字或情境時觸發：
+  於執行相關行為前、執行期間、任務執行過程中發現、遭遇或涉及相關情況，或使用者提及相關內容或情境時觸發（包含但不限於以下列舉的情境與關鍵字）：
   - "代表使用者" / "代為發言" / "以我的名義" / "on behalf of"
   - "身份揭露" / "屬名" / "署名" / "表明身分" / "identity disclosure"
   - 建立或回覆 GitHub Issue / Pull Request / 意見評論

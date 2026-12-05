@@ -9,10 +9,6 @@
 - `agent-behavior-standardization`
 - `agent-operation-restrictions`
 
-以及讀取
-
-- `agent-operation-restrictions` 的 `references/avoid-unnecessary-queries.md`
-
 條件式載入（任務符合對應情境時必須載入）：
 
 - 任務需要**重構**與**建立／修改邏輯的設計規劃**時：載入 `code-refactoring-expert-fine-tuned` 或其他 `code-refactoring-expert-xxx` 系列技能 (例如 `code-refactoring-expert-typescript`)。未載入將導致設計違反規範。

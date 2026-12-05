@@ -13,7 +13,7 @@ description: |-
   (7) Keep refactoring/annotation/analysis tasks from scope drift (skip unnecessary git/test exploration),
   (8) Detect overthinking and break reasoning loops: stop exploring and report the blocker to the user instead of looping indefinitely,
   (9) Prevent unnecessary noise: never pre-explore the directory of a user-provided path; exploration must be driven by explicit need.
-  當執行相關行為或 when user mentions 時觸發（包含但不限於以下關鍵字或情境）：
+  於執行相關行為前、執行期間、任務執行過程中發現、遭遇或涉及相關情況，或使用者提及相關內容或情境時觸發（包含但不限於以下列舉的情境與關鍵字）：
   "行為標準化", "agent behavior standardization", "檔案讀寫/編輯", "避免非必要操作",
   "覆蓋檔案/檔案被更動", "亂碼/編碼問題", "單一事實來源/SSoT",
   "重複邏輯", "批次搜尋", "工具呼叫/工具呼叫失敗", "路徑查詢/解析/錯誤", "Permission denied",
