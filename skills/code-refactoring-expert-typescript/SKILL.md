@@ -923,6 +923,39 @@ When the special intent is genuine external interoperability — a component pro
 
 > 📚 **Full rules with ❌/✅ examples and constraints (trusted vs untrusted boundaries, `const enum` runtime caveat, why exhaustive `switch` + `never` is closed-set-only)**: [Boundary String ↔ Enum Interoperability & Unknown-Value Design](./references/enum-boundary-interop.md)
 
+#### ⚠️ Prevent Primitive Union Collapse: Intersect with `{}` (`string & {}`)
+
+A union (Union Type) that mixes a primitive (Primitive) with narrower members — `string | Enum | 'x'`, `number | 1`, `boolean | true` — **silently collapses to the bare primitive**: every string literal is already contained in `string`, so the compiler discards the specific members. The type still "works", but the specific values vanish from completions and hover hints, and the declaration reads wider than intended.
+
+**Fix:** intersect the primitive with `{}` — `(string & {})`, `(number & {})`, `(boolean & {})`. The intersection stays assignable to the primitive, yet it is opaque enough that TypeScript keeps the literal/enum members alongside it.
+
+##### ❌ Anti-pattern: the primitive swallows the specific members
+
+```typescript
+// ❌ collapses to plain `string` — EnumStatus and its literals disappear from hints
+type IStatusInput = string | EnumStatus;
+// ❌ collapses to plain `number`
+type ILevelInput = number | 1 | 2;
+// ❌ collapses to plain `boolean`
+type IFlagInput = boolean | true;
+```
+
+##### ✅ Correct: `& {}` keeps the specific members visible
+
+```typescript
+// ✅ still accepts any string, but completions also show EnumStatus members
+type IStatusInput = (string & {}) | EnumStatus;
+// ✅ `1 | 2` remain visible in hints
+type ILevelInput = (number & {}) | 1 | 2;
+// ✅ `true` remains visible
+type IFlagInput = (boolean & {}) | true;
+```
+
+**Why this matters:**
+- **Hints survive** — editors list the enum/literal members instead of a bare `string`; the declaration keeps its full information.
+- **No behavior change** — `string` remains assignable to `string & {}` (and the intersection back to `string`), so existing call sites keep compiling.
+- **Declaration reads as intended** — the type records "any string, but these specific values are recognized" instead of silently degrading to "any string".
+
 #### 🚫 Hard Rule: No Gratuitous `| null` — `?:` / `| undefined` Is the Default Optionality Model
 
 Unless there is a specific intent that genuinely consumes both absent-markers — for example, deliberately using `undefined` **and** `null` to distinguish semantics/logic (`undefined` = never provided, `null` = explicitly cleared / confirmed empty) — a definition that `?:` or `| undefined` can already express **must not** be widened with an extra `| null`.

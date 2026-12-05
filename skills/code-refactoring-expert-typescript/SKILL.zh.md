@@ -902,6 +902,39 @@ enum EnumDatasetType {
 
 > 📚 **完整規則與 ❌/✅ 對照範例、約束（可信/不可信邊界、`const enum` 執行期注意事項、窮舉 `switch` + `never` 為何僅限封閉集合）**：[邊界字串與 Enum 互操作與未知值設計](./references/enum-boundary-interop.md)
 
+#### ⚠️ 防止原始型別聯合被吞併：以 `{}` 取交叉（`string & {}`）
+
+當聯合型別 (Union Type) 混合了原始型別 (Primitive) 與更具體的成員 —— `string | Enum | 'x'`、`number | 1`、`boolean | true` —— 會**靜默坍縮為裸原始型別**：所有字串字面值本就包含於 `string` 之中，編譯器因此丟棄更具體的成員。型別「依然可用」，但特定值會從程式碼提示與懸浮說明中消失，宣告也比預期更寬。
+
+**解法：** 以 `{}` 與原始型別取交叉 —— `(string & {})`、`(number & {})`、`(boolean & {})`。交叉型別仍可賦值給原始型別，但對編譯器而言已足夠不透明，使 TypeScript 得以在旁保留字面值/enum 成員。
+
+##### ❌ 反模式：原始型別吞掉更具體的成員
+
+```typescript
+// ❌ 坍縮為裸 `string` —— EnumStatus 與其字面值從提示中消失
+type IStatusInput = string | EnumStatus;
+// ❌ 坍縮為裸 `number`
+type ILevelInput = number | 1 | 2;
+// ❌ 坍縮為裸 `boolean`
+type IFlagInput = boolean | true;
+```
+
+##### ✅ 正確：`& {}` 保留更具體的成員可見
+
+```typescript
+// ✅ 仍接受任意 string，但完成清單同時顯示 EnumStatus 成員
+type IStatusInput = (string & {}) | EnumStatus;
+// ✅ `1 | 2` 在提示中依然可見
+type ILevelInput = (number & {}) | 1 | 2;
+// ✅ `true` 依然可見
+type IFlagInput = (boolean & {}) | true;
+```
+
+**為什麼重要：**
+- **提示得以保留** —— 編輯器會列出 enum/字面值成員，而非只剩裸 `string`，宣告得已保留完整資訊。
+- **行為不變** —— `string` 仍可賦值給 `string & {}`（交叉型別亦可賦值回 `string`），既有呼叫端編譯不受影響。
+- **宣告如實表達意圖** —— 型別記錄的是「任意 string，但這些特定值被識別」，而非靜默退化成「任意 string」。
+
 #### 🚫 硬性規則：不得濫加 `| null` —— `?:` / `| undefined` 才是預設的選用性模型
 
 除非有確實會同時消費兩個缺席標記的**特定意圖**——例如刻意同時使用 `undefined` 與 `null` 來區別語意與邏輯（`undefined` = 從未提供、`null` = 被明確清除 / 確認為空）——否則凡 `?:` 或 `| undefined` 就能表達的定義，**不得**再刻意多加一個 `| null`。
