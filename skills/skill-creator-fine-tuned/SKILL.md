@@ -3,12 +3,11 @@ name: skill-creator-fine-tuned
 description: |-
   建立與更新符合專案最新規範（如 description 換行與觸發詞語法、title 欄位使用時機、標籤正規化及 references 目錄規劃）的高品質技能之微調版指南。
 
-  當使用者提及以下關鍵字或情境時觸發：
-  - "建立新技能" 或 "建立技能" 或 "轉換為技能"
-  - "微調技能" 或 "微調技能指南" 或 "更新技能參照"
-  - "新增技能 / create skill"
-  - "技能 Frontmatter 規範 / skill frontmatter"
-  - "技能觸發詞 / skill triggers"
+  於執行相關行為時、執行前，或使用者提及相關內容時觸發（包含但不限於以下列舉的情境與關鍵字）：
+  - 建立/新增 技能 , 轉換為技能 , create skill
+  - 微調/編輯 技能指南 , 更新技能參照
+  - 技能 Frontmatter 規範 , skill frontmatter
+  - 技能觸發詞 , skill triggers
 tags:
   - agents/skills/skill-creation
   - opencode
