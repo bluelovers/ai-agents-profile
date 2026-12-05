@@ -1,5 +1,5 @@
 ---
-name: yarn-to-pnpm-migration
+name: npm-yarn-to-pnpm-migration
 description: |-
   將舊的 yarn（含 yarn workspace / monorepo）設定遷移到 pnpm：改寫 package.json 的 scripts 指令、
   換算 pnpm 不支援的 yarn 參數、停用 yarn 專屬工具（fix-ws-links）、刪除 packageManager 欄位，
