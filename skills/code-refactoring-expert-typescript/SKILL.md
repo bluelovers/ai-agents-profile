@@ -325,6 +325,28 @@ Incomplete refactoring or naming/spelling variants often make **one underlying c
 
 ---
 
+#### Guideline B-5: One Concept, One Term — Avoid Type Convention / Terminology / Naming Inconsistency
+
+At design time, enforce **one concept → one term** across the codebase. The same concept spelled with different vocabulary (Type Convention / Terminology Inconsistency / Naming Inconsistency) makes readers doubt whether two fields are semantically different, and prevents cross-type reuse, derivation, and search:
+
+```typescript
+// ❌ Same concept, different terms — ok vs success
+interface ResultA {
+    ok: boolean;
+    error?: Error;
+}
+
+interface ResultB {
+    success: boolean;
+    error?: Error;
+}
+```
+
+- **Pick one term and stick to it** (e.g. `ok`) for the success flag, for every result/interface in the project.
+- A vocabulary mismatch is the same drift smell as a copied member: it blocks `Pick`/derivation between the types and forces every reader to translate mentally.
+
+---
+
 #### Guideline C: Prioritize Enum Design for Business States to Prevent Secondary Refactoring from String/Numeric Unions
 
 ##### ❌ Anti-pattern 1: String Unions Leading to Inevitable Secondary Refactoring

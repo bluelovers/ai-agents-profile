@@ -319,6 +319,28 @@ target.HP = Math.round(takePercent(target.MAXHP, spRate));
 
 ---
 
+#### 規範 B-5：一個概念、一個詞彙 —— 避免型別慣例 / 術語 / 命名不一致
+
+設計時即應確保**一個概念對應一個詞彙**。同一概念使用不同詞彙（Type Convention / Terminology Inconsistency / Naming Inconsistency），會讓閱讀者懷疑兩個欄位語意是否不同，並阻礙跨型別的複用、衍生與搜尋：
+
+```typescript
+// ❌ 同一概念、不同詞彙 —— ok 與 success
+interface ResultA {
+    ok: boolean;
+    error?: Error;
+}
+
+interface ResultB {
+    success: boolean;
+    error?: Error;
+}
+```
+
+- **選定一個詞彙並全程沿用**（如 `ok`）作為成功旗標，適用於專案內所有 result/介面。
+- 詞彙不一致與複製成員屬同一種漂移臭味：它使型別間無法 `Pick`/衍生，並迫使每位閱讀者在腦中自行翻譯。
+
+---
+
 #### 規範 C：業務狀態優先採用 Enum 設計，避免字串/數字聯合引發二次重構
 
 ##### ❌ 反模式 1：使用字串聯合導致後續被迫二次重構
