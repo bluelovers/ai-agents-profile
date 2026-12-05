@@ -750,11 +750,63 @@ interface IUserRef {
 }
 ```
 
+#### ✅ 最大化衍生：子集與排除一律衍生，禁止重新列舉成員
+
+只共享另一型別的**部分**成員、或必須**禁止**其中部分成員的型別，必須*由來源型別衍生*，而非手工重建。重新列舉成員（不論正向列出，還是逐行寫 `field?: never`）本質就是複製：來源一變即漂移。兩種衍生可涵蓋多數情境：
+
+- **來源的子集** → `extends Pick<Source, ...>` — 選取的鍵保持對 `Source` 的可追溯性 (Type Traceability)。
+- **禁止的成員** → 以 `keyof` 派生鍵集合（`Partial<Record<keyof Source, never>>`，或 `ts-type` 的 `ITSPartialRecord<keyof Source, never>`），而非逐行撰寫 `field?: never`。
+
+##### ❌ 反模式：手工複製成員與手工列舉 `never`
+
+```typescript
+// ❌ 成員被手工複製 —— IEntryQuery 新增欄位時，必須逐一修改每個 step 型別
+export interface IPathConditionStep {
+    re?: string;
+    addr?: string;
+    addrComputed?: boolean;
+    fn?: string;
+    text?: string;
+}
+
+// ❌ 禁止的鍵被手工列舉 —— IPathConditionStep 新增成員時，此處會被靜默遺漏
+export interface IPathWildcardStep {
+    wildcard: EnumPathWildcard;
+    text?: never;
+    re?: never;
+    addr?: never;
+    addrComputed?: never;
+    fn?: never;
+}
+```
+
+##### ✅ 正確：兩個型別皆由其來源衍生
+
+```typescript
+// ✅ 子集衍生自 IEntryQuery —— 欄位型別變更自動傳播
+export interface IPathConditionStep extends Pick<IEntryQuery, 're' | 'addr' | 'addrComputed' | 'fn'> {
+    text?: string;
+}
+
+// ✅ 禁止鍵集合衍生自 keyof IPathConditionStep —— 新增成員會自動被禁止
+export interface IPathWildcardStep extends Partial<Record<keyof IPathConditionStep, never>> {
+    wildcard: EnumPathWildcard;
+}
+// ts-type 等價寫法：extends ITSPartialRecord<keyof IPathConditionStep, never>
+```
+
+**為什麼對 SSoT 至關重要：**
+- **偷懶只是延後工作** —— 日後每追加一個新欄位，都必須在各副本再次各自維護，違反單一事實來源 (SSoT)，並增加操作步驟。
+- **不會遺漏修改** —— `IEntryQuery` 新增/更名欄位時，子集型別編譯報錯；`IPathConditionStep` 新增成員時，wildcard 型別自動禁止該成員，無需人工觸碰。
+- **可追溯性得以保留** —— 對 `re` 執行 Go to Definition 會抵達 `IEntryQuery`，而非一份脫鉤的副本。
+- **手工撰寫的 `never` 清單是同一種複製臭味** —— 以「複製成員名稱」來排除成員，與複製其型別一樣會漂移。
+
 #### 重構指導
 
 | 檢查點 | 操作 |
 |--------|------|
 | 是否有基於另一型別的欄位？ | 使用 `OriginalType['fieldName']` 或 `Pick<OriginalType, 'field1' \| 'field2'>` |
+| 是否只共享另一型別的部分成員、或必須禁止其中部分成員？ | **以衍生取代複製**：子集 → `Pick<Source, ...>`；排除 → 以 `keyof` 派生的 `Record<..., never>` —— 絕不重新列舉成員或手工撰寫 `field?: never` |
 | 是否需要多個欄位來自同一型別？ | 使用 `Pick<OriginalType, 'field1' \| 'field2' \| ...>` 取代多個索引存取 |
 | 修改後是否需要遍歷多處同步？ | 確認違反 SSoT，需重構為索引存取或 Pick |
 

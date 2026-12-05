@@ -755,11 +755,63 @@ interface IUserRef {
 }
 ```
 
+#### ✅ Maximize Derivation: Derive Subsets and Exclusions, Never Re-list Members
+
+A type that shares only **part** of another type — or that must **forbid** some of its members — must be *derived* from the source type instead of rebuilt by hand. Re-listing members (positively, or as `field?: never`) is a copy: it drifts the moment the source changes. Two derivations cover most cases:
+
+- **Subset of the source** → `extends Pick<Source, ...>` — the chosen keys stay traceable to `Source`.
+- **Forbidden members** → derive the key set with `keyof` (`Partial<Record<keyof Source, never>>`, or `ITSPartialRecord<keyof Source, never>` from `ts-type`) instead of writing one `field?: never` line per member.
+
+##### ❌ Anti-pattern: hand-copied members and hand-listed `never`s
+
+```typescript
+// ❌ Members copied by hand — IEntryQuery gaining a field means editing every step type
+export interface IPathConditionStep {
+    re?: string;
+    addr?: string;
+    addrComputed?: boolean;
+    fn?: string;
+    text?: string;
+}
+
+// ❌ Forbidden keys hand-listed — a new member of IPathConditionStep is silently forgotten here
+export interface IPathWildcardStep {
+    wildcard: EnumPathWildcard;
+    text?: never;
+    re?: never;
+    addr?: never;
+    addrComputed?: never;
+    fn?: never;
+}
+```
+
+##### ✅ Correct: derive both types from their source
+
+```typescript
+// ✅ Subset derived from IEntryQuery — field type changes propagate automatically
+export interface IPathConditionStep extends Pick<IEntryQuery, 're' | 'addr' | 'addrComputed' | 'fn'> {
+    text?: string;
+}
+
+// ✅ Forbidden key set derived from keyof IPathConditionStep — new members are forbidden automatically
+export interface IPathWildcardStep extends Partial<Record<keyof IPathConditionStep, never>> {
+    wildcard: EnumPathWildcard;
+}
+// ts-type equivalent: extends ITSPartialRecord<keyof IPathConditionStep, never>
+```
+
+**Why this is crucial for SSoT:**
+- **The lazy copy only defers the work** — every field added later must be re-declared in each copy, forcing multi-place maintenance (an SSoT violation) and multiplying the number of edit steps.
+- **No forgotten edits** — when `IEntryQuery` adds/renames a field, the subset fails to compile; when `IPathConditionStep` gains a member, the wildcard step forbids it without being touched.
+- **Traceability survives** — Go to Definition on `re` lands on `IEntryQuery`, not on a detached copy.
+- **Hand-written `never` lists are the same copy smell** — excluding members by copying their names drifts exactly like copying their types.
+
 #### Refactoring Guide
 
 | Check | Action |
 |-------|--------|
 | Are there fields based on another type? | Use `OriginalType['fieldName']` or `Pick<OriginalType, 'field1' \| 'field2'>` |
+| Does a type share only part of another type, or must forbid some of its members? | **Derive instead of copy**: subset → `Pick<Source, ...>`; exclusions → `keyof`-derived `Record<..., never>` — never re-list members or hand-write `field?: never` |
 | Do you need multiple fields from the same type? | Use `Pick<OriginalType, 'field1' \| 'field2' \| ...>` instead of multiple index accesses |
 | Do changes require updates in multiple places? | Confirm SSoT violation, refactor to index access or Pick |
 
