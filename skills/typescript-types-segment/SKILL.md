@@ -3,7 +3,8 @@ name: typescript-types-segment
 description: |-
   建立語意化的 TypeScript 型別別名（Semantic Type Aliases）來替代未經約束的原始型別（如 string、number）。
   讓型別系統表達業務語意，提升可讀性與型別安全。
-  當使用者提及以下關鍵字或情境時觸發：
+  
+  於執行相關行為前、執行期間、任務執行過程中發現、遭遇或涉及相關情況，或使用者提及相關內容時觸發（包含但不限於以下列舉的情境與關鍵字）：
   - "語意化型別"、"型別別名"、"type alias"
   - "將 string/number 拆分為有意義的型別"
   - "timestamp 型別"、"日期型別定義"

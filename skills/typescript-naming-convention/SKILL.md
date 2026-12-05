@@ -2,7 +2,8 @@
 name: typescript-naming-convention
 description: |-
   規範 TypeScript Enum、Interface 與 Type Alias 的命名與型別文件。
-  當使用者提及以下關鍵字或情境時觸發：
+  
+  於執行相關行為前、執行期間、任務執行過程中發現、遭遇或涉及相關情況，或使用者提及相關內容時觸發（包含但不限於以下列舉的情境與關鍵字）：
   - Enum, Interface, Type Alias 命名/實作/重構
   - Enum{Name}
   - I{Name}

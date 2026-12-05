@@ -1,6 +1,16 @@
 ---
 name: test-snapshot-documentation
-description: 利用測試快照來達到文件化的非常規使用方式。當用戶請求 (1) 使用快照進行文件化，(2) 將快照作為範例展示，(3) "snapshot 文件化"，(4) "快照測試文件"，(5) "測試快照作為文件"，(6) "為測試保留結果快照"，(7) "為測試增加說明快照" 時使用此技能。This skill guides the unconventional use of test snapshots for documentation purposes, transforming test snapshots into living documentation that showcases behavior, examples, and API usage.
+description: |-
+  利用測試快照來達到文件化 ( test snapshots for documentation purposes ) 的非常規使用方式。
+
+  於執行相關行為前、執行期間、任務執行過程中發現、遭遇或涉及相關情況，或使用者提及相關內容時觸發（包含但不限於以下列舉的情境與關鍵字）：
+  - 使用快照進行文件化
+  - 將快照作為範例展示
+  - "snapshot 文件化"
+  - "快照測試文件"
+  - "測試快照作為文件"
+  - "為測試保留結果快照"
+  - "為測試增加說明快照"
 tags:
   - testing
   - testing/snapshot
