@@ -1,8 +1,12 @@
 ---
 name: bilingual-standardization-rule
 description: |-
-  雙語標準化規範 (Bilingual Standardization Rule)：統一規範中文與英文雙語內容的語言順序、格式排版、彈性捨棄與保留原則（含英文難度判定基準、最小必要範圍、譯名不唯一術語處理、無意義與特殊意圖雙語）、技術術語保留與多語言保留規則。
-  Use when writing, updating, reviewing, or translating bilingual documentation, code comments, or titles, or when users mention:
+  雙語標準化規範 (Bilingual Standardization Rule)：
+  統一規範中文與英文雙語內容的語言順序、格式排版、
+  彈性捨棄與保留原則（含英文難度判定基準、最小必要範圍、譯名不唯一術語處理、無意義與特殊意圖雙語）、
+  技術術語保留與多語言保留規則。
+  
+  當撰寫任何中文、多語、雙語、非英文內容，於執行相關行為前、執行期間、任務執行過程中發現、遭遇或涉及相關情況，或使用者提及相關內容時觸發（包含但不限於以下列舉的情境與關鍵字）：
   - "雙語規範", "雙語標準化", "中英雙語規範", "雙語排版", "bilingual standardization rule"
   - "彈性捨棄雙語", "彈性保留雙語", "flexible bilingual omission", "flexible bilingual retention"
   - "雙語判定基準", "無意義雙語", "特殊意圖雙語", "假雙語"
