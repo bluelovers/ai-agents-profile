@@ -9,11 +9,15 @@
 - `agent-behavior-standardization`
 - `agent-operation-restrictions`
 
-條件式載入（任務符合對應情境時必須載入）：
+條件式載入（任務符合對應情境時必須載入；未載入將導致不符合規範）：
 
-- 任務需要**重構**與**建立／修改邏輯的設計規劃**時：載入 `code-refactoring-expert-fine-tuned` 或其他 `code-refactoring-expert-xxx` 系列技能 (例如 `code-refactoring-expert-typescript`)。未載入將導致設計違反規範。
-- 任務需要**撰寫非英文內容**時：載入 `bilingual-standardization-rule`。未載入將導致語言內容不符合規範。
-- 任務需要**撰寫註解**時：載入 `analyze-code-commenter`。未載入將導致註解不符合規範。
+- 任務需要**重構**與**建立／修改邏輯的設計規劃**時：載入 `code-refactoring-expert-fine-tuned`
+  或其他 `code-refactoring-expert-xxx` 系列技能 (例如 typescript 版本的 `code-refactoring-expert-typescript`)。
+  未載入將導致設計違反規範。
+- 任務需要**撰寫非英文內容**時：載入 `bilingual-standardization-rule`。
+  未載入將導致語言內容不符合規範。
+- 任務需要**撰寫註解**時：載入 `analyze-code-commenter`。
+  未載入將導致註解不符合規範。
 
 ## 核心原則 / Core Philosophy
 
