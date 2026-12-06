@@ -15,6 +15,7 @@ description: |-
   - 刪除 packageManager 欄位
   - lerna.json 的 npmClient 改為 pnpm / 移除 useWorkspaces
   - GitHub Actions 從 yarn cache / yarn install 遷移到 pnpm
+  - 更新轉換為 pnpm 工作流程
 tags:
   - package-managers/pnpm
   - package-managers/yarn
