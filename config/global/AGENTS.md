@@ -14,8 +14,8 @@
 - 任務需要**重構**與**建立／修改邏輯的設計規劃**時：載入 `code-refactoring-expert-fine-tuned`
   或其他 `code-refactoring-expert-xxx` 系列技能 (例如 typescript 版本的 `code-refactoring-expert-typescript`)。
   未載入將導致設計違反規範。
-- 任務需要**撰寫非英文內容**時：載入 `bilingual-standardization-rule`。
-  未載入將導致語言內容不符合規範。
+- 任務需要**撰寫中文或非英文內容**時：載入 `bilingual-standardization-rule`。
+  未載入將導致語言內容不符合規範。嚴禁使用鏡像雙語表達。
 - 任務需要**撰寫註解**時：載入 `analyze-code-commenter`。
   未載入將導致註解不符合規範。
 
