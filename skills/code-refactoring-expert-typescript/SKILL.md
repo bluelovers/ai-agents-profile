@@ -3,9 +3,11 @@ name: code-refactoring-expert-typescript
 description: >-
   A modern TypeScript/Node.js refactoring and design guide focused on type safety,
   precise types, eliminating duplicated definitions, Single Source of Truth (SSOT),
-  separation of responsibilities at the file level, asynchronous workflow
-  optimization, maintainability, consistency, and other modern software design
-  principles.
+  type traceability and inheritability
+  (derive via extends/Pick/keyof instead of copying members),
+  separation of responsibilities at the file level,
+  asynchronous workflow optimization, maintainability, consistency,
+  and other modern software design principles.
   Includes, but is not limited to:
   (1) refactoring existing TypeScript/Node.js code,
   (2) providing architectural and design guidance when implementing new features,
@@ -15,7 +17,9 @@ description: >-
       type safety and precise types via a Single Source of Truth (SSOT),
   (6) improving type design, modularity, testability, readability, and maintainability,
   (7) separating responsibilities at the file level (thin CLI/tsx entry files, environment-domain
-      separation, responsibility-identifiable file naming such as *-io.ts).
+      separation, responsibility-identifiable file naming such as *-io.ts),
+  (8) maximizing type traceability and inheritability — deriving subsets and exclusions
+      from source types instead of copying logic, structure, or members.
   Applicable to:
   (1) requests such as "Refactor TypeScript", "Refactor TS", or "Improve Node.js code",
   (2) requests for TypeScript/Node.js implementation and design guidance,
