@@ -264,6 +264,7 @@ Jest 與 Node.js 對錯誤比對的規則存在重要差異，遷移時特別容
 ### 快照檔案與 CLI
 
 - **快照儲存格式**：Node.js 將快照存於同一目錄下的 `<filename>.test.ts.snapshot`。
+- **快照路徑與檔名不屬任務範圍**：既有測試的快照檔案路徑與檔名一律**由測試框架自行決定**，與本次重構／遷移任務無關。不得為保留或遷就舊路徑、舊檔名而改寫程式碼、搬移檔案或新增設定，亦不得為此進行任何探索；轉換後由目標框架自行推導並建立。
 - **首次建立與更新快照**：
   - 首次建立快照時，Node.js 不會自動寫入，**必須帶 `--test-update-snapshots`**，否則測試會直接失敗。
   - 更新快照指令：`node --test --test-update-snapshots`。
@@ -552,10 +553,11 @@ describe('UserService', () => {
 6. [ ] 已優先採用 `t.assert.partialDeepStrictEqual` 部分比對（物件、陣列、`Set`、`Map` 皆適用），測試僅斷言自身關注點；僅在完整性本身即是被測行為時才用完整斷言。
 7. [ ] `toThrow` / `rejects` 的字串與 RegExp 已正確修正（字串改為 `{ message: /pattern/ }`，RegExp 考慮 `error.toString()` 格式）。
 8. [ ] 快照測試已改用 `t.assert.snapshot()` 或共用 helper，且首次執行帶有 `--test-update-snapshots`。
-9. [ ] 共用 helper 已集中於 `helpers/` 或 `test-utils/` 目錄匯出，未在各檔重複貼上。
-10. [ ] Mock 與 Spy 已轉換為 `t.mock.fn()` 與 `t.mock.method()`。
-11. [ ] `npm test` 執行腳本已更新為 `node --test` 或 `tsx --test`。
-12. [ ] 以既有代碼為使用指南，未預先探索指定範圍外的無關檔案、依賴、原始碼實作、API 或快照，未主動偵測環境（如 Node.js 版本或 tsx 路徑）；僅在實際遇錯或必要資訊不足時進行最小範圍查詢。
+9. [ ] 未為保留既有快照的路徑與檔名而改寫、搬移或新增設定；快照路徑與檔名交由測試框架決定。
+10. [ ] 共用 helper 已集中於 `helpers/` 或 `test-utils/` 目錄匯出，未在各檔重複貼上。
+11. [ ] Mock 與 Spy 已轉換為 `t.mock.fn()` 與 `t.mock.method()`。
+12. [ ] `npm test` 執行腳本已更新為 `node --test` 或 `tsx --test`。
+13. [ ] 以既有代碼為使用指南，未預先探索指定範圍外的無關檔案、依賴、原始碼實作、API 或快照，未主動偵測環境（如 Node.js 版本或 tsx 路徑）；僅在實際遇錯或必要資訊不足時進行最小範圍查詢。
 
 ---
 
