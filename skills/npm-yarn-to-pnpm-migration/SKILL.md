@@ -3,7 +3,7 @@ name: npm-yarn-to-pnpm-migration
 description: |-
   將舊的 yarn（含 yarn workspace / monorepo）設定遷移到 pnpm：改寫 package.json 的 scripts 指令、
   換算 pnpm 不支援的 yarn 參數、停用 yarn 專屬工具（fix-ws-links）、刪除 packageManager 欄位，
-  並更新 GitHub Actions 工作流程。
+  將 scripts 內的 `tsdx` / `dts-bundle-generator` 換為 `@bluelovers/` 對應套件，並更新 GitHub Actions 工作流程。
 
   當執行相關行為或使用者提及時觸發（包含但不限於以下關鍵字或情境）：
   - "yarn 遷移 pnpm" / "migrate yarn to pnpm"
@@ -35,14 +35,16 @@ tags:
 2. **改寫 scripts 指令** — 依 [command-mapping.md](./references/command-mapping.md) 將 yarn 指令換成 pnpm。
 3. **換算不支援的參數** — 見 [migration-pitfalls.md](./references/migration-pitfalls.md)（`-W` → 小寫 `-w`、`--ignore-engines` 移除等）。
 4. **停用 yarn 專屬工具** — `fix-ws-links` 停用、刪除 `packageManager` 欄位、`lerna.json` 的 `npmClient` 改為 `pnpm` 並移除 `useWorkspaces`，見 [migration-pitfalls.md](./references/migration-pitfalls.md)。
-5. **更新 CI 工作流程** — yarn cache / `yarn install` → pnpm setup，見 [ci-workflow.md](./references/ci-workflow.md)。
-6. **收尾驗證（僅一次）** — 重新搜尋確認範圍內已無 yarn 指令殘留，並對每個改動的 `package.json` 做 JSON 校驗。
+5. **額外檢測：tsdx / dts-bundle-generator** — 搜尋 scripts 內的 `tsdx` 與 `dts-bundle-generator` 指令，換為 `@bluelovers/` 對應套件（如 `ynpx tsdx ...` → `ynpx @bluelovers/tsdx ...`），對照見 [command-mapping.md](./references/command-mapping.md)。
+6. **更新 CI 工作流程** — yarn cache / `yarn install` → pnpm setup，見 [ci-workflow.md](./references/ci-workflow.md)。
+7. **收尾驗證（僅一次）** — 重新搜尋確認範圍內已無 yarn 指令殘留，並對每個改動的 `package.json` 做 JSON 校驗。
 
 ## 關鍵紅線
 
 - **批次取代的比對模式不得帶前導引號**，否則 `&& yarn run ...` 會漏替換（詳見 [migration-pitfalls.md](./references/migration-pitfalls.md)）。
 - **`yarn-tool` 是 npm 套件名稱**，不是 yarn 指令，不得替換。
 - **pnpm 的 workspace root 參數是小寫 `-w`**；大寫 `-W` 在 pnpm 會直接報錯。
+- **傳參分隔符 `--` 的去留由呼叫方式決定**：`pnpm run` 不需 `--`（引數直接加在 script 名稱後），`node --run` 需要 `--`；依改寫後的呼叫方式移除或保留（見 [command-mapping.md](./references/command-mapping.md)）。
 - **不新增 `packageManager` 欄位**（該欄位應刪除）。
 - **不探索非任務目標的檔案** — lockfile（`yarn.lock`、`pnpm-lock.yaml`）與 `.yarnrc` / `.yarnrc.yml` 等不屬遷移目標的檔案，不讀取、不搜尋；僅在使用者明確指定為目標時才處理。
 - **遷移只改設定檔**；`pnpm install` 等依賴異動須經使用者明確授權後才執行（見 [agent-operation-restrictions](../agent-operation-restrictions/SKILL.md)）。
