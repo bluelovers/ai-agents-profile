@@ -2,7 +2,7 @@
 name: test-convert-to-node-test
 description: |-
   將其他測試框架（Jest、Vitest、Bun、Mocha 等）轉換或遷移至 Node.js 原生測試（node:test + t.assert）的規範與實作指南。
-  
+
   於執行相關行為前、執行期間、任務執行過程中發現、遭遇或涉及相關情況，或使用者提及相關內容時觸發（包含但不限於以下列舉的情境與關鍵字）：
   - 將測試轉換為 nodejs 原生測試
   - 測試遷移至 node:test
@@ -268,6 +268,8 @@ Jest 與 Node.js 對錯誤比對的規則存在重要差異，遷移時特別容
 - **首次建立與更新快照**：
   - 首次建立快照時，Node.js 不會自動寫入，**必須帶 `--test-update-snapshots`**，否則測試會直接失敗。
   - 更新快照指令：`node --test --test-update-snapshots`。
+- **禁止將不帶 `--test-update-snapshots` 的指令視為驗證快照的手段**。
+- **驗證快照應透過斷言**：快照與斷言的關係定義見 [test-file-best-practices §4 快照與斷言互補原則：不得偏廢](../test-file-best-practices/SKILL.md)。
 
 ### 解決 `TypeError: Converting circular structure to JSON`
 
