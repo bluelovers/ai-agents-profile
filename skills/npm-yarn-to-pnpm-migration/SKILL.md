@@ -31,7 +31,7 @@ tags:
 
 ## 工作流程
 
-1. **盤點 yarn 殘留** — 在使用者指定的範圍內搜尋 `yarn run `、`yarn install `、`yarn add `、`yarn workspace `、`yarn-tool root`、`fix-ws-links`、`packageManager`。探索邊界以使用者指定的檔案為準，不預先掃描無關目錄。
+1. **盤點 yarn 殘留** — 在使用者指定的範圍內搜尋 `yarn run `、`yarn install `、`yarn add `、`yarn workspace `、`yarn-tool root`、`fix-ws-links`、`packageManager`。探索邊界以使用者指定的檔案為準，不預先掃描無關目錄；搜尋時依需求將目標限定於對應檔名或副檔名（如 `*.json`、`*.yaml`、`*.yml`），不做無限制掃描，避免結果混入無關雜訊。
 2. **改寫 scripts 指令** — 依 [command-mapping.md](./references/command-mapping.md) 將 yarn 指令換成 pnpm。
 3. **換算不支援的參數** — 見 [migration-pitfalls.md](./references/migration-pitfalls.md)（`-W` → 小寫 `-w`、`--ignore-engines` 移除等）。
 4. **停用 yarn 專屬工具** — `fix-ws-links` 停用、刪除 `packageManager` 欄位、`lerna.json` 的 `npmClient` 改為 `pnpm` 並移除 `useWorkspaces`，見 [migration-pitfalls.md](./references/migration-pitfalls.md)。
@@ -44,6 +44,7 @@ tags:
 - **`yarn-tool` 是 npm 套件名稱**，不是 yarn 指令，不得替換。
 - **pnpm 的 workspace root 參數是小寫 `-w`**；大寫 `-W` 在 pnpm 會直接報錯。
 - **不新增 `packageManager` 欄位**（該欄位應刪除）。
+- **不探索非任務目標的檔案** — lockfile（`yarn.lock`、`pnpm-lock.yaml`）與 `.yarnrc` / `.yarnrc.yml` 等不屬遷移目標的檔案，不讀取、不搜尋；僅在使用者明確指定為目標時才處理。
 - **遷移只改設定檔**；`pnpm install` 等依賴異動須經使用者明確授權後才執行（見 [agent-operation-restrictions](../agent-operation-restrictions/SKILL.md)）。
 
 ## 相關資源
