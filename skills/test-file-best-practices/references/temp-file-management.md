@@ -203,10 +203,9 @@ import { pathInsideDirectory } from "path-in-dir";
 
 /**
  * 檢查路徑是否安全（在白名單目錄內）
- * Check if path is safe (inside whitelist directories)
  *
- * @param targetPath - 目標路徑 / Target path
- * @returns 是否安全 / Whether safe
+ * @param targetPath - 目標路徑
+ * @returns 是否安全
  */
 function isPathSafe(targetPath: string): boolean {
     const normalizedPath = normalize(targetPath);
@@ -248,38 +247,37 @@ function isPathSafe(targetPath: string): boolean {
 
 ```typescript
 /**
- * 專案根路徑定義 / Project Root Path Definitions
+ * 專案根路徑定義
  *
  * 使用中央化路徑管理，避免相對路徑 ../ 地獄
- * Centralized path management to avoid relative path ../../.. hell
  */
 /// <reference types="node" />
 
 import { join } from "path";
 
-/** 專案根目錄 / Project root directory */
+/** 專案根目錄 */
 export const __ROOT = join(__dirname);
 
-/** 作業系統判斷 / Operating system detection */
+/** 作業系統判斷 */
 export const isWin = process.platform === "win32";
 
-// 測試路徑架構 / Test Path Structure
+// 測試路徑架構
 // test/
 // ├── fixtures/              ← 測試資料夾（唯讀）
 // └── temp/                 ← 臨時檔案（可寫，永遠建立子資料夾）
 //     ├── fake-bun/
 //     └── temp-paths/
 
-/** 測試根目錄 / Test root directory */
+/** 測試根目錄 */
 export const __TEST_ROOT = join(__ROOT, "test");
 
-/** 測試資料目錄（唯讀）/ Test fixtures directory (read-only) */
+/** 測試資料目錄（fixtures，唯讀） */
 export const __TEST_FIXTURES = join(__TEST_ROOT, "fixtures");
 
-/** 測試臨時目錄（可寫）/ Test temp directory (writable) */
+/** 測試臨時目錄（可寫） */
 export const __TEST_TEMP = join(__TEST_ROOT, "temp");
 
-/** 建置輸出目錄 / Build output directory */
+/** 建置輸出目錄 */
 export const __DIST = join(__ROOT, "dist");
 ```
 

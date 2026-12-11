@@ -336,10 +336,14 @@ export function _normalizePathForSnapshot(path: string): string
 		.replace(/^.+my-workspace\//, '<workspace>/');
 }
 
-// ✅ 測試：標準化後再比對快照
+// ✅ 測試：部分斷言鎖定關注點，標準化後再比對快照
 test('should resolve dependency path', () => {
 	const result = resolveDependency('lodash');
 
+	// 部分斷言：明確鎖定核心契約
+	expect(result.path).toContain('lodash');
+
+	// 快照比對：守護標準化後的完整路徑
 	expect(_normalizePathForSnapshot(result.path)).toMatchSnapshot();
 });
 ```
@@ -381,7 +385,10 @@ test('should resolve dependency path', () => {
 #### 建議的測試檔案結構
 
 ```typescript
-// 測試檔案頭部
+// 測試檔案頭部（Jest，依框架選用對應參考指令）
+//@noUnusedParameters:false
+/// <reference types="node" />
+/// <reference types="jest" />
 import { functionToTest } from '../src/module';
 
 // 常數與測試資料
@@ -439,7 +446,6 @@ describe('functionToTest', () => {
 // ❌ 不良範例：包含計數的測試標題
 /**
  * 測試 12：deep 巢狀物件
- * Test 12: Deep nested object
  */
 test('should correctly validate deeply nested structures', () => {
     // ...
@@ -448,7 +454,6 @@ test('should correctly validate deeply nested structures', () => {
 // ✅ 良好範例：移除計數的測試標題
 /**
  * 測試：deep 巢狀物件
- * Test: Deep nested object
  */
 test('should correctly validate deeply nested structures', () => {
     // ...
@@ -597,15 +602,14 @@ _createAndValidateSnapshot(data, expected, actual);
 ##### 良好範例
 
 ```typescript
-// ✅ 使用物件參數，弹性擴充
+// ✅ 使用物件參數，彈性擴充
 /**
  * 建立並驗證 Snapshot
- * Create and validate snapshot
  *
- * @param data - 測試資料物件 / Test data object
- * @param data.capturedData - 擷取的資料 / Captured data
- * @param data.validData - 驗證用的資料 / Data for validation
- * @param data.result - 測試結果 / Test result
+ * @param data - 測試資料物件
+ * @param data.capturedData - 擷取的資料
+ * @param data.validData - 驗證用的資料
+ * @param data.result - 測試結果
  */
 export function _createAndValidateSnapshot(
   data: {
@@ -631,15 +635,15 @@ _createAndValidateSnapshot({
 ```typescript
 // 未來需要新增參數時，只需擴充物件型別
 interface ICreateAndValidateSnapshotData {
-  /** 擷取的資料 / Captured data */
+  /** 擷取的資料 */
   capturedData: any;
-  /** 驗證用的資料 / Data for validation */
+  /** 驗證用的資料 */
   validData: any;
-  /** 測試結果 / Test result */
+  /** 測試結果 */
   result: any;
-  /** 是否需要更新 snapshot / Whether to update snapshot */
+  /** 是否需要更新 snapshot */
   updateSnapshot?: boolean;
-  /** 自定義驗證選項 / Custom validation options */
+  /** 自定義驗證選項 */
   validationOptions?: {
     strict?: boolean;
     ignoreKeys?: string[];
@@ -722,6 +726,11 @@ describe('UserService', () => {
 
   test('should handle API response correctly', () => {
     const result = processResponse(mockApiResponse);
+
+    // 部分斷言：明確鎖定核心契約
+    expect(result.status).toBe('success');
+
+    // 快照比對：守護完整輸出結構
     expect(result).toMatchSnapshot();
   });
 });
@@ -757,29 +766,27 @@ test/
 ```typescript
 /**
  * 測試用例結構
- * Test case structure
  */
 export interface ITestCase
 {
-	/** 測試用例名稱 / Test case name */
+	/** 測試用例名稱 */
 	name: string;
-	/** 輸入資料（測試目標）/ Input data (test target) */
+	/** 輸入資料（測試目標） */
 	input: any;
-	/** 預期結果 / Expected result */
+	/** 預期結果 */
 	expected: any;
-	/** 備註（可選）/ Note (optional) */
+	/** 備註（可選） */
 	note?: string;
 }
 
 /**
  * 測試群組結構
- * Test group structure
  */
 export interface ITestGroup
 {
-	/** 測試群組名稱 / Test group name */
+	/** 測試群組名稱 */
 	name: string;
-	/** 測試用例陣列 / Test cases array */
+	/** 測試用例陣列 */
 	testCases: ITestCase[];
 }
 ```
@@ -791,7 +798,6 @@ export interface ITestGroup
 ```typescript
 /**
  * 完整測試資料集
- * Complete test dataset
  *
  * 所有測試群組的集合
  */
@@ -820,7 +826,6 @@ import { testGroups } from "../fixtures/zod-defaults-test-cases";
 
 /**
  * 自動產生所有測試群組
- * Automatically generate all test groups
  */
 for (const group of testGroups)
 {

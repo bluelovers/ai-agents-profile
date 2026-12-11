@@ -365,7 +365,6 @@ expect(actual).toEqual(expected);     // 深度相等
 ```typescript
 /**
  * 測試物件是否為同一個引用（淺拷貝 vs 深拷貝）
- * Test whether object is same reference (shallow copy vs deep copy)
  */
 
 // ❌ 不良範例：無法區分引用 identity
@@ -388,44 +387,39 @@ expect(mergedWithClone['b']).not.toBe(secondObject.b);
 ```typescript
 /**
  * 測試選項介面 - 用於驗證物件是否被克隆
- * Test options interface - for verifying whether objects are cloned
  *
  * @interface IOptionsIsClone
- * @template T - 目標物件類型 / Target object type
+ * @template T - 目標物件類型
  */
 interface IOptionsIsClone<T>
 {
-	/** 是否不應該被克隆 / Whether should NOT be cloned */
+	/** 是否不應該被克隆 */
 	isNotClone?: boolean;
-	/** 預期的部分物件 / Expected partial object */
+	/** 預期的部分物件 */
 	expected?: Partial<T>;
 }
 
 /**
  * 測試選項輸入類型 - 支援布林值或選項物件
- * Test options input type - supports boolean or options object
  *
  * @type IOptionsIsCloneInput
- * @template T - 目標物件類型 / Target object type
+ * @template T - 目標物件類型
  */
 type IOptionsIsCloneInput<T> = boolean | IOptionsIsClone<T>;
 
 /**
  * 處理克隆選項參數
- * Handle clone options parameter
  *
  * 將布林值或選項物件標準化為統一的選項格式
- * Normalize boolean or options object to unified options format
  *
- * @template T - 目標物件類型 / Target object type
- * @param isNotClone - 布林值或選項物件 / Boolean or options object
- * @returns 標準化的選項物件 / Normalized options object
+ * @template T - 目標物件類型
+ * @param isNotClone - 布林值或選項物件
+ * @returns 標準化的選項物件
  */
 export function _handleIsCloneEntryOptions<T>(isNotClone?: IOptionsIsCloneInput<T>)
 {
 	/**
 	 * 如果是布林值，直接包裝為物件
-	 * If boolean, wrap directly as object
 	 */
 	if (typeof isNotClone === 'boolean')
 	{
@@ -436,23 +430,20 @@ export function _handleIsCloneEntryOptions<T>(isNotClone?: IOptionsIsCloneInput<
 
 	/**
 	 * 否則使用空物件或傳入的選項
-	 * Otherwise use empty object or passed options
 	 */
 	return isNotClone ?? {};
 }
 
 /**
  * 測試單一條目是否被克隆
- * Test if single entry is cloned
  *
  * 驗證兩個物件是否相等，以及是否為同一個引用
- * Verify two objects are equal, and whether they are the same reference
  *
- * @template A - 第一個物件類型 / First object type
- * @template B - 第二個物件類型（預設與 A 相同）/ Second object type (default same as A)
- * @param a - 第一個物件 / First object
- * @param b - 第二個物件 / Second object
- * @param isNotClone - 是否不應該被克隆的選項 / Options for whether should NOT be cloned
+ * @template A - 第一個物件類型
+ * @template B - 第二個物件類型（預設與 A 相同）
+ * @param a - 第一個物件
+ * @param b - 第二個物件
+ * @param isNotClone - 是否不應該被克隆的選項
  */
 export function _isCloneEntry<A, B = A>(a: A, b: B, isNotClone?: IOptionsIsCloneInput<A>)
 {
@@ -460,13 +451,11 @@ export function _isCloneEntry<A, B = A>(a: A, b: B, isNotClone?: IOptionsIsClone
 
 	/**
 	 * 首先驗證物件內容是否相等
-	 * First verify object content is equal
 	 */
 	expect(a).toStrictEqual(b);
 
 	/**
 	 * 如果有預期物件，額外驗證
-	 * If expected object exists, additionally verify
 	 */
 	if (isNotClone.expected)
 	{
@@ -475,32 +464,29 @@ export function _isCloneEntry<A, B = A>(a: A, b: B, isNotClone?: IOptionsIsClone
 
 	/**
 	 * 測試物件是否為同一個引用（克隆測試）
-	 * Test if objects are the same reference (clone test)
 	 */
 	if (isNotClone.isNotClone)
 	{
-		/** 用於測試物件與來源物件是同一個物件 / for test object is same object with a source object */
+		/** 用於測試物件與來源物件是同一個物件 */
 		expect(a).toBe(b);
 	}
 	else
 	{
-		/** 用於測試克隆物件與來源物件是不同的物件 / for test cloned object is different object with a source object */
+		/** 用於測試克隆物件與來源物件是不同的物件 */
 		expect(a).not.toBe(b);
 	}
 }
 
 /**
  * 測試合併後的物件是否被正確克隆
- * Test if merged objects are correctly cloned
  *
  * 驗證合併後的物件包含預期的屬性，並對每個屬性進行克隆測試
- * Verify merged object contains expected properties, and perform clone test for each property
  *
- * @template A - 合併後物件類型 / Merged object type
- * @template B - 預期屬性映射類型 / Expected property map type
- * @param merged - 合併後的物件 / Merged object
- * @param map - 預期屬性映射 / Expected property map
- * @param isNotClone - 是否不應該被克隆的選項 / Options for whether should NOT be cloned
+ * @template A - 合併後物件類型
+ * @template B - 預期屬性映射類型
+ * @param merged - 合併後的物件
+ * @param map - 預期屬性映射
+ * @param isNotClone - 是否不應該被克隆的選項
  */
 export function _isCloneMerged<A, B = Partial<A>>(merged: A, map: B, isNotClone?: IOptionsIsCloneInput<A>)
 {
@@ -508,13 +494,11 @@ export function _isCloneMerged<A, B = Partial<A>>(merged: A, map: B, isNotClone?
 
 	/**
 	 * 驗證合併後的物件包含預期的屬性
-	 * Verify merged object contains expected properties
 	 */
 	expect(merged).toMatchObject(map);
 
 	/**
 	 * 如果有額外的預期物件，進行額外驗證
-	 * If additional expected object exists, perform additional verification
 	 */
 	if (isNotClone.expected)
 	{
@@ -523,7 +507,6 @@ export function _isCloneMerged<A, B = Partial<A>>(merged: A, map: B, isNotClone?
 
 	/**
 	 * 對映射中的每個鍵進行克隆測試
-	 * Perform clone test for each key in the map
 	 */
 	for (const key of Object.keys(map))
 	{
