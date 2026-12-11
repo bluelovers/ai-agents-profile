@@ -365,8 +365,6 @@ test('should resolve dependency path', () => {
 - 發生錯誤時應能輕鬆比對錯誤的值與鍵值，了解是哪一個鍵值不正確
 - 更多 API 重構範例（數值、布林、字串、陣列、型別、Promise、Mock 等）請參閱 [references/examples.md](./references/examples.md)
 
-> **Reference**: [斷言語法優化](./references/assertion-syntax.md) - API 可讀性原則、`toHaveProperty`、`toHaveLength` 與物件比對（`toMatchObject` / `objectContaining`）等與 Snapshot 無關的斷言寫法優化。
-
 ---
 
 ### 5. 測試組織結構 / Test Organization
@@ -1288,6 +1286,19 @@ tmp/
 ```
 
 > **Reference**: [避免無意義的測試](./references/meaningless-tests.md) - 無意義斷言類型速查、常數字面值與重複字面值的錯誤／正確案例，以及允許字面值斷言的例外情境。
+
+---
+
+### 11. 斷言寫法原則 / Assertion Syntax
+
+**編寫測試時，應盡量使用具有可讀性/識別性的 API / Helper，使錯誤訊息更容易理解、更具語意性；而不是發生錯誤時只知道錯了什麼，卻不知道從何而來——是屬性，還是值。**
+
+#### 重點
+
+- **優先使用語意明確的 matcher**：單一屬性用 `toHaveProperty()`、陣列長度用 `toHaveLength()`、部分比對用 `toMatchObject()` / `objectContaining()`；避免直接存取屬性、`.length.toBe()` 與 `===` 等低辨識度寫法
+- **多個連續欄位斷言改用比對式**：有快照時以 property matchers 同時比對（`toMatchSnapshot({ 欄位: 值 })`），無快照時用物件比對（`toMatchObject()`），避免多行 `expect(x).toBe()` 逐欄斷言
+
+> **Reference**: [斷言語法優化](./references/assertion-syntax.md) - API 可讀性原則、`toHaveProperty`、`toHaveLength` 與物件比對（`toMatchObject` / `objectContaining`）等與 Snapshot 無關的斷言寫法優化。
 
 ---
 
