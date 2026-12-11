@@ -11,19 +11,9 @@ tags:
   - testing/jest
 ---
 
-# 斷言語法優化 / Assertion Syntax Optimization
+# 斷言語法優化：API 可讀性原則 / Assertion Syntax Optimization: Readable API Principle
 
-**編寫測試時，應盡量使用具有可讀性/識別性的 API，使錯誤訊息更容易理解。**
-
-本文件收錄 `SKILL.md`「Snapshot 測試優先原則」中與 Snapshot 無關的**斷言寫法優化**，
-並已合併原 `examples.md` 中對應的重複章節（API 可讀性、單一屬性、陣列長度、物件比對），
-作為斷言寫法的單一事實來源。
-
----
-
-## API 可讀性原則 (Readable API Principle)
-
-**編寫測試時，應盡量使用具有可讀性/識別性的 API，使錯誤訊息更容易理解。**
+**編寫測試時，應盡量使用具有可讀性/識別性的 API / Helper，使錯誤訊息更容易理解、更具語意性；而不是發生錯誤時只知道錯了什麼，卻不知道從何而來——是屬性，還是值。**
 
 ```typescript
 // ❌ 不良範例：使用不易識別的 API，錯誤訊息模糊
@@ -33,22 +23,14 @@ expect(items.length).toBe(0);
 // ✅ 良好範例：使用具有可讀性的 API，錯誤訊息清晰
 expect(result).toHaveProperty('enableGlobalCache', false);
 expect(items).toHaveLength(0);
-```
-
----
-
-## 單一屬性驗證 (Single Property Assertion)
-
-**單一屬性的測試，且沒有使用快照或物件比對的狀況下，應使用 `toHaveProperty()`。**
-
-```typescript
-// ❌ 不良範例：直接存取屬性，錯誤時不易識別是哪個屬性問題
-expect(result.enableGlobalCache).toBe(false);
-expect(result.timeout).toBe(3000);
-
-// ✅ 良好範例：使用 toHaveProperty，錯誤訊息更清晰
-expect(result).toHaveProperty('enableGlobalCache', false);
-expect(result).toHaveProperty('timeout', 3000);
+expect(actual).toMatchObject({
+  versionOld: '1.2.3',
+  versionNew: '2.0.0',
+});
+expect(actual).toMatchSnapshot({
+  versionOld: '1.2.3',
+  versionNew: '2.0.0',
+});
 ```
 
 ---
@@ -152,7 +134,7 @@ test('驗證函式被正確調用', () => {
 });
 ```
 
-### toHaveProperty 鏈式使用
+### 多次連續斷言改用物件比對
 
 ```typescript
 // ❌ 不良範例：多次斷言難以維護
@@ -168,6 +150,22 @@ expect(result).toMatchObject({
     status: 'active',
 });
 expect(result.timestamp).toBeDefined();
+```
+
+---
+
+## 單一屬性驗證 (Single Property Assertion)
+
+**單一屬性的測試，且沒有使用快照或物件比對的狀況下，應使用 `toHaveProperty()`。**
+
+```typescript
+// ❌ 不良範例：直接存取屬性，錯誤時不易識別是哪個屬性問題
+expect(result.enableGlobalCache).toBe(false);
+expect(result.timeout).toBe(3000);
+
+// ✅ 良好範例：使用 toHaveProperty，錯誤訊息更清晰
+expect(result).toHaveProperty('enableGlobalCache', false);
+expect(result).toHaveProperty('timeout', 3000);
 ```
 
 ---

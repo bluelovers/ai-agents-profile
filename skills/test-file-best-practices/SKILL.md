@@ -241,16 +241,15 @@ test('should parse configuration correctly', () => {
 	});
 });
 
-// ✅ 良好範例：獨立部分斷言關注點 + 快照守護完整輸出
+// ✅ 良好範例：以快照 property matchers 同時比對關注點與完整輸出結構
 test('should create order successfully', async () => {
 	const result = await orderService.createOrder(input);
 
-	// 部分斷言：明確鎖定核心契約
-	expect(result.status).toBe('CREATED');
-	expect(result.total).toBe(100);
-
-	// 快照比對：守護完整輸出結構
-	expect(result).toMatchSnapshot();
+	// 同時比對：鎖定核心契約，其餘欄位交由快照守護
+	expect(result).toMatchSnapshot({
+		status: 'CREATED',
+		total: 100,
+	});
 });
 
 // ✅ 良好範例（特定意圖例外）：純粹利用快照了解實際產出結果
