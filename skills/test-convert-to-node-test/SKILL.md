@@ -245,6 +245,26 @@ t.assert.strictEqual(order.length, 2);
 
 ---
 
+## 斷言寫法原則 (Readable Assertions)
+
+**編寫測試時，應盡量使用具有可讀性/識別性的 API / Helper，使錯誤訊息更容易理解、更具語意性；而不是發生錯誤時只知道錯了什麼，卻不知道從何而來——是屬性，還是值。**（概念定義見 [test-file-best-practices §11 斷言寫法原則](../test-file-best-practices/SKILL.md)）
+
+Jest / Vitest 的失敗訊息標頭自帶 matcher 語意（如 `expect(received).toHaveProperty(...)`、`expect(received).toHaveLength(expected)`），可直接辨識斷言意圖；**Node `t.assert` 沒有語意 matcher**，失敗訊息僅為 `Expected values to be strictly equal` 一類的通用文案。若照對照表逐字直譯，屬性辨識度會隨之喪失，遷移時應以「預期結構點名欄位」補償：
+
+| 語意 | Jest / Vitest（✅ 標頭自帶語意） | Node 直譯（⚠️ 失去語意） | Node 可讀寫法 |
+|------|-------------------------------|--------------------------|---------------|
+| 屬性比對 | `expect(result).toHaveProperty('enableGlobalCache', false)` | `t.assert.strictEqual(result.enableGlobalCache, false)` — 僅裸值比對，不知屬性從何而來 | `t.assert.partialDeepStrictEqual(result, { enableGlobalCache: false })`：expected 字面值直接點名屬性，失敗時以結構 diff 歸屬問題欄位 |
+| 多欄位逐欄斷言 | `expect(result).toMatchObject({ ... })` | 多行 `t.assert.strictEqual(a.k, v)` 逐欄比對 | `t.assert.partialDeepStrictEqual(a, { ... })` 一次點名關注欄位（同「部分比對優先原則」） |
+| 快照同時比對 | `expect(a).toMatchSnapshot({ k: v })`（單一呼叫） | Node 無 property matcher 參數，無單一對應 | `t.assert.snapshot(a)` ＋ `t.assert.partialDeepStrictEqual(a, { k: v })` 兩段式（見對照表 `toMatchSnapshot(partial)` 列） |
+
+**原則：**
+
+- **能以「預期結構」表達的斷言，一律優先 `t.assert.partialDeepStrictEqual(actual, { 關注欄位 })`**，讓錯誤可歸屬至具名欄位，避免裸值直譯喪失語意。
+- **無語意 matcher 可用時**（如 `toHaveLength`，對照表 ❌ 列），`t.assert.strictEqual(a.length, n)` 為既定寫法；測試碼中的屬性存取本身即為語意來源，不再包裝無意義的布林中間變數。
+- **Node 特有的補償手段**：`t.assert.*` 皆支援末段自訂 `message` 參數（如 `t.assert.strictEqual(user.name, 'Alice', 'user.name 應為 Alice')`），僅在原生失敗訊息確實無法指出來源時使用，避免冗長。
+
+---
+
 ## `toThrow` 與 `rejects` 的錯誤比對差異 (Error Assertion Differences)
 
 Jest 與 Node.js 對錯誤比對的規則存在重要差異，遷移時特別容易踩坑：
@@ -553,13 +573,14 @@ describe('UserService', () => {
 4. [ ] 範例代碼與測試回呼參數一律標註 `t: test.TestContext`。
 5. [ ] 斷言一律以 `t.assert.*` 呼叫，且一律使用 Strict 系方法（`strictEqual`、`deepStrictEqual` 等）。
 6. [ ] 已優先採用 `t.assert.partialDeepStrictEqual` 部分比對（物件、陣列、`Set`、`Map` 皆適用），測試僅斷言自身關注點；僅在完整性本身即是被測行為時才用完整斷言。
-7. [ ] `toThrow` / `rejects` 的字串與 RegExp 已正確修正（字串改為 `{ message: /pattern/ }`，RegExp 考慮 `error.toString()` 格式）。
-8. [ ] 快照測試已改用 `t.assert.snapshot()` 或共用 helper，且首次執行帶有 `--test-update-snapshots`。
-9. [ ] 未為保留既有快照的路徑與檔名而改寫、搬移或新增設定；快照路徑與檔名交由測試框架決定。
-10. [ ] 共用 helper 已集中於 `helpers/` 或 `test-utils/` 目錄匯出，未在各檔重複貼上。
-11. [ ] Mock 與 Spy 已轉換為 `t.mock.fn()` 與 `t.mock.method()`。
-12. [ ] `npm test` 執行腳本已更新為 `node --test` 或 `tsx --test`。
-13. [ ] 以既有代碼為使用指南，未預先探索指定範圍外的無關檔案、依賴、原始碼實作、API 或快照，未主動偵測環境（如 Node.js 版本或 tsx 路徑）；僅在實際遇錯或必要資訊不足時進行最小範圍查詢。
+7. [ ] 斷言保留錯誤訊息語意：優先 `t.assert.partialDeepStrictEqual(actual, { 關注欄位 })` 點名屬性，避免 `strictEqual(a[k], v)` 等裸值直譯（見「斷言寫法原則」）。
+8. [ ] `toThrow` / `rejects` 的字串與 RegExp 已正確修正（字串改為 `{ message: /pattern/ }`，RegExp 考慮 `error.toString()` 格式）。
+9. [ ] 快照測試已改用 `t.assert.snapshot()` 或共用 helper，且首次執行帶有 `--test-update-snapshots`。
+10. [ ] 未為保留既有快照的路徑與檔名而改寫、搬移或新增設定；快照路徑與檔名交由測試框架決定。
+11. [ ] 共用 helper 已集中於 `helpers/` 或 `test-utils/` 目錄匯出，未在各檔重複貼上。
+12. [ ] Mock 與 Spy 已轉換為 `t.mock.fn()` 與 `t.mock.method()`。
+13. [ ] `npm test` 執行腳本已更新為 `node --test` 或 `tsx --test`。
+14. [ ] 以既有代碼為使用指南，未預先探索指定範圍外的無關檔案、依賴、原始碼實作、API 或快照，未主動偵測環境（如 Node.js 版本或 tsx 路徑）；僅在實際遇錯或必要資訊不足時進行最小範圍查詢。
 
 ---
 
