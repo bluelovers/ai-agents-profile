@@ -825,12 +825,39 @@ export interface IPathWildcardStep extends Partial<Record<keyof IPathConditionSt
 - **可追溯性得以保留** —— 對 `re` 執行 Go to Definition 會抵達 `IEntryQuery`，而非一份脫鉤的副本。
 - **手工撰寫的 `never` 清單是同一種複製臭味** —— 以「複製成員名稱」來排除成員，與複製其型別一樣會漂移。
 
+#### ✅ 具有來源的值必須明確定義來源
+
+對應已知型別的值（環境變數鍵清單、白名單、常數表）必須在定義處以 `satisfies` **宣告其來源**——裸陣列或裸 `as const` 只凍結了字面值，與來源型別之間不存在可驗證的連結：
+
+```typescript
+// ❌ 沒有來源 —— 這些鍵未對 INrtProcessEnv 做任何檢查；拼錯或已移除的鍵靜默通過
+const NRT_ENV_KEYS = [
+    'NRT_DISABLE_INTERACTIVE',
+    'NRT_STRIP_ANSI',
+];
+
+// ❌ `as const` 也一樣 —— 仍然沒有與來源型別的連結
+const NRT_ENV_KEYS = [
+    'NRT_DISABLE_INTERACTIVE',
+    'NRT_STRIP_ANSI',
+] as const;
+
+// ✅ 來源已宣告 —— 每個鍵都在編譯期對 INrtProcessEnv 驗證
+const NRT_ENV_KEYS = [
+    'NRT_DISABLE_INTERACTIVE',
+    'NRT_STRIP_ANSI',
+] as const satisfies ITSKnownKeys<INrtProcessEnv>[];
+```
+
+**為什麼：** `satisfies` 在對來源型別做檢查的同時保留字面值型別供推導使用——拼錯、未知鍵、或 `INrtProcessEnv` 中已移除的鍵都會編譯報錯。沒有它，這個值就是一份脫鉤的副本：靜默漂移，且對 `INrtProcessEnv` 的可追溯性喪失。
+
 #### 重構指導
 
 | 檢查點 | 操作 |
 |--------|------|
 | 是否有基於另一型別的欄位？ | 使用 `OriginalType['fieldName']` 或 `Pick<OriginalType, 'field1' \| 'field2'>` |
 | 是否只共享另一型別的部分成員、或必須禁止其中部分成員？ | **以衍生取代複製**：子集 → `Pick<Source, ...>`；排除 → 以 `keyof` 派生的 `Record<..., never>` —— 絕不重新列舉成員或手工撰寫 `field?: never` |
+| 常數值是否對應已知型別（環境變數鍵、白名單）？ | 宣告來源：`as const satisfies SourceType[]` —— 絕不使用裸陣列或裸 `as const` |
 | 是否需要多個欄位來自同一型別？ | 使用 `Pick<OriginalType, 'field1' \| 'field2' \| ...>` 取代多個索引存取 |
 | 修改後是否需要遍歷多處同步？ | 確認違反 SSoT，需重構為索引存取或 Pick |
 

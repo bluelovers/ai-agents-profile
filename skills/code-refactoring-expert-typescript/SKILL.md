@@ -832,12 +832,39 @@ export interface IPathWildcardStep extends Partial<Record<keyof IPathConditionSt
 - **Traceability survives** — Go to Definition on `re` lands on `IEntryQuery`, not on a detached copy.
 - **Hand-written `never` lists are the same copy smell** — excluding members by copying their names drifts exactly like copying their types.
 
+#### ✅ Values With a Source Must Declare Their Source
+
+A value that corresponds to a known type (an env-key list, a whitelist, a constant table) must **declare that source at its definition** via `satisfies` — a bare array or a bare `as const` only freezes the literal, leaving no link to validate against:
+
+```typescript
+// ❌ No source — nothing checks these keys against INrtProcessEnv; a typo or a removed key passes silently
+const NRT_ENV_KEYS = [
+    'NRT_DISABLE_INTERACTIVE',
+    'NRT_STRIP_ANSI',
+];
+
+// ❌ `as const` only widens nothing — still no link to the source type
+const NRT_ENV_KEYS = [
+    'NRT_DISABLE_INTERACTIVE',
+    'NRT_STRIP_ANSI',
+] as const;
+
+// ✅ Source declared — every key is validated against INrtProcessEnv at compile time
+const NRT_ENV_KEYS = [
+    'NRT_DISABLE_INTERACTIVE',
+    'NRT_STRIP_ANSI',
+] as const satisfies ITSKnownKeys<INrtProcessEnv>[];
+```
+
+**Why:** `satisfies` keeps the literal type for inference while checking it against the source — a typo, an unknown key, or a key removed from `INrtProcessEnv` fails to compile. Without it the value is a detached copy: it drifts silently, and traceability back to `INrtProcessEnv` is lost.
+
 #### Refactoring Guide
 
 | Check | Action |
 |-------|--------|
 | Are there fields based on another type? | Use `OriginalType['fieldName']` or `Pick<OriginalType, 'field1' \| 'field2'>` |
 | Does a type share only part of another type, or must forbid some of its members? | **Derive instead of copy**: subset → `Pick<Source, ...>`; exclusions → `keyof`-derived `Record<..., never>` — never re-list members or hand-write `field?: never` |
+| Does a constant value correspond to a known type (env keys, whitelists)? | Declare the source: `as const satisfies SourceType[]` — never a bare array or bare `as const` |
 | Do you need multiple fields from the same type? | Use `Pick<OriginalType, 'field1' \| 'field2' \| ...>` instead of multiple index accesses |
 | Do changes require updates in multiple places? | Confirm SSoT violation, refactor to index access or Pick |
 
