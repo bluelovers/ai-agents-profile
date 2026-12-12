@@ -45,6 +45,13 @@ script 名稱是否包含 `:` 等符號？
 
 以專案既有工具為準（依 lockfile 判斷：`pnpm-lock.yaml` → `pnpm`、`package-lock.json` → `npm`、`yarn.lock` → `yarn`），不得混用。
 
+## Monorepo 執行目錄
+
+於 monorepo 執行腳本時，必須注意當前執行目錄（cwd）：想執行特定 package 的腳本，卻在 Workspace 根目錄執行，會誤跑根目錄的同名腳本（或根本找不到該腳本）。
+
+- 執行特定 package 的腳本時，應以工作目錄參數（如工具的 `cwd`）指定該 package 目錄後執行，或使用 workspace 篩選指令（如 `pnpm --filter <pkg> run <script>`）。
+- 禁止以 `cd <pkg> && ...` 前置切換目錄，應以工作目錄參數指定（見 [agent-operation-restrictions](../agent-operation-restrictions/SKILL.md)「指令執行規則摘要」）。
+
 ## 注意事項
 
 - **`node --run` 需 Node.js 22+**；其特性與限制詳見 [execution-rules.md](./references/execution-rules.md)。

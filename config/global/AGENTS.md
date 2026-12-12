@@ -84,6 +84,7 @@
   - 嚴禁在複合指令中夾帶刪除指令。
   - **禁止擅自拆解複合指令**：不得將 `tsc --noEmit & echo xxxx` 擅自拆解為 `tsc --noEmit`；不論 `&&` 或 `&` 均不影響 `tsc` 輸出，不得因使用 `&` 就認定無錯誤訊息屬於異常。
   - **執行 `.ts` 一律使用 `tsx`**：除非有特殊原因（如專案明確要求以 Node.js 原生方式執行），禁止以 Node.js 原生指令執行 `.ts` 檔（如 `node file.ts`、`node --experimental-strip-types`）；應使用 `tsx` 執行。
+  - **執行 script 不得略過生命週期**：執行方式應依 `nodejs-npm-scripts` 技能規範選擇——其核心規則為不含符號的 script 以模組管理工具 `run` 執行（如 `pnpm run test`）；不得以略過生命週期的方式執行（如以 `node --run test` 執行會略過 `pretest`）。禁止因讀取 `package.json`（本屬非必要行為）後自行改以略過生命週期的方式執行，亦禁止以「型別檢查與測試二選一」為藉口擅自略過 `pretest`——「二選一」僅指擇一執行，不構成略過 hook 的授權。
 - **雙語合規**：禁止違反雙語規則。
 
 ## 8. 子代理任務交付紀律 / Subagent Task Delegation
