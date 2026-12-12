@@ -1054,6 +1054,25 @@ interface IProfileSetting {
 
 > 📌 **Exemption:** an externally owned contract that genuinely emits `null` (third-party API payload, JSON produced elsewhere) counts as a special intent only when that distinction is actually consumed in code. Otherwise normalize it to `undefined` at the boundary and keep the internal definition `?:` / `| undefined`.
 
+#### 🚫 Hard Rule: For Falsy Semantics, Use `!` — Not `!== undefined` / `!== null`
+
+When the intent is simply **falsy / truthy** — "has no usable value" — the check must be `!x`. Spelling it as `x !== undefined` or `x !== null` claims a marker-specific distinction that the code does not actually consume, and it silently lets the *other* absent-marker (or `''`, `0`, `NaN`) through.
+
+Use `!== undefined` / `!== null` **only** when `undefined` and `null` carry distinct, documented semantics that the branch really consumes (see the `| null` special-intent rule above).
+
+```typescript
+// ❌ Marker-specific checks for what is really a falsity test — `null` slips past,
+//    and `''` / `0` survive the guard
+if (value !== undefined) { /* … */ }
+if (value !== null) { /* … */ }
+
+// ✅ Falsy semantics in one form
+if (!value) { /* … */ }
+if (value) { /* … */ }
+```
+
+**Why:** `!== undefined` and `!== null` each cover only one absent-marker, so the same "is it usable?" question is answered inconsistently across call sites; `!` answers it once, for every falsy value, and matches how the value is actually consumed.
+
 #### ⚠️ Complete Refactoring: Update All Comparison Sites, Not Just the Type Signature
 
 When migrating a string-based type to an Enum, **you must update every comparison value** (`switch`/`case`, `===`, `==`, object keys, etc.) to reference the Enum member. Changing only the parameter/return type signature while leaving literal strings in the branches is a "half-refactored" state — the code still compiles (because the Enum's string value matches), but you lose the very IDE safety, rename propagation, and typo-catching that motivated the migration.
