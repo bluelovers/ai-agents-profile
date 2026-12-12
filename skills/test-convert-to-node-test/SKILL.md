@@ -37,7 +37,7 @@ tags:
 
 ## 核心原則與最高約束 (Core Principles & Constraints)
 
-在將任何測試重構或遷移至 `node:test` 時，必須嚴格遵守以下四大強制規範：
+在將任何測試重構或遷移至 `node:test` 時，必須嚴格遵守以下五大強制規範：
 
 ### 1. 範例與測試回呼參數一律標註 `t: test.TestContext` (Strict Type Annotation)
 
@@ -125,6 +125,23 @@ test('驗證字串轉換', (t: test.TestContext) => {
 - **嚴禁主動偵測環境（Node.js 版本、tsx 路徑等）**：
   - 一律假設處於支援最新特性的現代 Node.js 環境。
   - **禁止主動執行指令偵測環境**（如 `node -v`、`which tsx`、查詢 `package.json` 中的各類執行路徑等）；若有環境不相容，執行測試時自然會被動地從錯誤訊息中得知，無需事前主動探查。
+
+---
+
+### 5. 任務目標與使用者指名即為既定輸入 (Task Goal & User Designation Are Final)
+
+**使用者已指名以 Node.js 原生測試撰寫測試時，不讀取環境設定、不判別是否存在非 `node:test` 測試；一切以任務目標為準：**
+
+- **建立測試**：不考慮任何既存的非 Node.js 原生測試——既存 Jest / Vitest / Bun 測試是否存在、位於何處，皆與本次建立的 `node:test` 測試無關。
+- **重構／遷移測試**：僅以任務目標範圍內指定的檔案與區塊判定；範圍外的既存測試不讀取、不盤點。
+- **以上皆不需讀取環境設定**：測試框架設定檔（如 `jest.config`）、`package.json` scripts、既存測試分布皆不讀取，任務目標即是唯一判準。
+- **禁止以「尋找先例」為由探索範圍外**：不掃描同層套件、範圍外的既存測試或專案結構尋找參考寫法；寫法一律以本技能規範與任務目標為準。
+
+**使用者已指名以特定指令執行時，不進行非必要的指令確認**：不預先驗證該指令是否存在、是否有效、版本是否相符；有效性於執行當下自然顯現，遇錯再依錯誤訊息被動處理。
+
+**禁止以「驗證指名指令如何運作」為由讀取任何檔案**：不推演、不查證該指令如何執行目標檔案類型（如 `.ts` 副檔名、type stripping、loader、匯入格式），不讀取 `package.json` 的 scripts 與 devDependencies 確認資源是否存在——指令能否運作屬**執行期事實**，不預先推演，於執行當下自然顯現。
+
+**防禦性必要主張不構成例外**：「我需要知道環境有什麼」「這是必要的」式的不確定感不是任務需求；判準只有任務目標與使用者指名，不以 agent 自身的疑慮為準。
 
 ---
 
@@ -262,6 +279,37 @@ Jest / Vitest 的失敗訊息標頭自帶 matcher 語意（如 `expect(received)
 - **能以「預期結構」表達的斷言，一律優先 `t.assert.partialDeepStrictEqual(actual, { 關注欄位 })`**，讓錯誤可歸屬至具名欄位，避免裸值直譯喪失語意。
 - **無語意 matcher 可用時**（如 `toHaveLength`，對照表 ❌ 列），`t.assert.strictEqual(a.length, n)` 為既定寫法；測試碼中的屬性存取本身即為語意來源，不再包裝無意義的布林中間變數。
 - **Node 特有的補償手段**：`t.assert.*` 皆支援末段自訂 `message` 參數（如 `t.assert.strictEqual(user.name, 'Alice', 'user.name 應為 Alice')`），僅在原生失敗訊息確實無法指出來源時使用，避免冗長。
+
+### 斷言擴充註冊 (Custom Assertion Registration)
+
+**Node 提供 `test.assert.register(name, fn)` 註冊自訂斷言（v23.7.0 / v22.14.0+）**。`test.assert` 是用來設定「當前 process 內所有 TestContext（`t.assert`）可用斷言」的物件，**註冊後 `t` 自動繼承**，無需逐檔注入 helper；`node:assert` 的方法與 snapshot 函式預設即已註冊，以相同名稱重複註冊時後者覆蓋前者。
+
+此機制可直接補足上表「Node 無語意 matcher」的缺口——將 Jest 的 `toHaveProperty`、`toHaveLength` 等語意斷言以註冊方式補回：
+
+```typescript
+// test/assert-ext.ts：集中註冊自訂斷言（模組層級執行一次）
+import { AssertionError } from 'node:assert';
+import test from 'node:test';
+
+test.assert.register('toHaveLength', (actual: { length: number }, expected: number) => {
+	if (actual.length !== expected)
+	{
+		throw new AssertionError(
+			`Expected length: ${expected}, Received length: ${actual.length}`,
+		);
+	}
+});
+```
+
+```typescript
+// 註冊後，所有測試的 t.assert 自動繼承該斷言
+test('items 維持 3 筆', (t: test.TestContext) => {
+	t.assert.toHaveLength(items, 3);
+});
+```
+
+- **跨檔案生效**：註冊僅對已載入的 process 生效；需跨測試檔案套用時，將註冊模組以 `--require` / `--import` 預先載入（preload），使所有測試檔共用同一份註冊。
+- **TypeScript**：若型別檢查提示 `t.assert` 無此方法，以模組增補（Module Augmentation）宣告自訂斷言型別。
 
 ---
 
@@ -580,7 +628,7 @@ describe('UserService', () => {
 11. [ ] 共用 helper 已集中於 `helpers/` 或 `test-utils/` 目錄匯出，未在各檔重複貼上。
 12. [ ] Mock 與 Spy 已轉換為 `t.mock.fn()` 與 `t.mock.method()`。
 13. [ ] `npm test` 執行腳本已更新為 `node --test` 或 `tsx --test`。
-14. [ ] 以既有代碼為使用指南，未預先探索指定範圍外的無關檔案、依賴、原始碼實作、API 或快照，未主動偵測環境（如 Node.js 版本或 tsx 路徑）；僅在實際遇錯或必要資訊不足時進行最小範圍查詢。
+14. [ ] 以既有代碼為使用指南，未預先探索指定範圍外的無關檔案、依賴、原始碼實作、API 或快照，未主動偵測環境（如 Node.js 版本或 tsx 路徑），未讀取環境設定判別既存非 `node:test` 測試，未為驗證指名指令的運作方式而讀取 `package.json` / 設定檔，未以尋找先例為由掃描範圍外套件，未對使用者已指名的執行指令進行非必要確認；僅在實際遇錯或必要資訊不足時進行最小範圍查詢。
 
 ---
 
