@@ -1073,6 +1073,8 @@ if (value) { /* … */ }
 
 **Why:** `!== undefined` and `!== null` each cover only one absent-marker, so the same "is it usable?" question is answered inconsistently across call sites; `!` answers it once, for every falsy value, and matches how the value is actually consumed.
 
+**Object checks follow the same rule:** over-restrictive predicates (exact key-set checks, constructor identity, marker-specific checks) get **bypassed** the moment real data arrives from the runtime or from historical residue — a legacy payload with extra fields, a subclass, a cross-realm object. The call site works around the strict check, and the bypass is silent. Prefer the standard loose filter first — let it pass or block broadly (`!value`, `typeof value === 'object' && value !== null`, or a guard function) so potential holes are caught rather than leaked through, **then** tighten only where the actual logic genuinely requires it — avoiding potential vulnerabilities caused by checks that are either too strict or too loose. This is not limited to truthiness tests — **any** predicate tighter than what the code actually consumes carries the same bypass risk.
+
 #### ⚠️ Complete Refactoring: Update All Comparison Sites, Not Just the Type Signature
 
 When migrating a string-based type to an Enum, **you must update every comparison value** (`switch`/`case`, `===`, `==`, object keys, etc.) to reference the Enum member. Changing only the parameter/return type signature while leaving literal strings in the branches is a "half-refactored" state — the code still compiles (because the Enum's string value matches), but you lose the very IDE safety, rename propagation, and typo-catching that motivated the migration.
