@@ -82,12 +82,18 @@ pnpm **不支援** `--ignore-engines`（傳入會報錯 `unexpected argument '--
 
 ### `npx`
 
-遷移後不使用 `npx`。替代方式：
+本節含兩條規則，各自適用範圍不同，**同時生效、互不衝突**：
+
+**規則一：`npx` 轉換** — 適用於 scripts 中出現的 `npx` 本身。遷移後 scripts 中不出現 `npx`，遇 `npx <pkg>` 一律改寫為：
 
 - 直接呼叫指令名稱，或使用 scripts 中的指令
 - `ynpx <pkg>` 或 `pnpm dlx <pkg>`（`ynpx` 新版已支援 yarn 與 pnpm，非 yarn 專屬）
 
-應**直接呼叫**、不得經 `npx` / `ynpx` / `pnpm dlx` 的模組：`jest`、`tsc`、`yarn-tool`。
+其中 `jest`、`tsc`、`yarn-tool` 應**直接呼叫**，不得經 `npx` / `ynpx` / `pnpm dlx`。
+
+**規則二：其餘指令保持原有寫法** — 適用於除規則一（`npx` 轉換）與上述指定模組以外的指令。這些指令一律照原樣保留，**不增刪 `npx` 這類執行器**：原本帶執行器（如 `npx`、`ynpx`）的維持不動，原本直接呼叫的也不加執行器。
+
+> 規則一改寫腳本中的 `npx` 屬於轉換，不違反規則二；規則二只約束其餘指令，不阻止規則一的轉換。
 
 ## 批次替換腳本時的陷阱
 
@@ -111,4 +117,4 @@ pnpm **不支援** `--ignore-engines`（傳入會報錯 `unexpected argument '--
 
 1. 重新搜尋範圍內的 `yarn run ` / `yarn install ` / `yarn add ` / `yarn workspace `，確認無殘留。
 2. 對每個改動的 `package.json` 做 JSON 校驗。
-3. 依賴安裝（`pnpm install`）與測試驗證交由使用者授權後執行，不自行觸發。
+3. 不執行安裝行為，也不在驗證項目與報告中提及安裝。

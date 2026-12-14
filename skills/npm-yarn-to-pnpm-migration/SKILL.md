@@ -31,6 +31,7 @@ tags:
 
 ## 工作流程
 
+0. **先以工具替代探索** — 在執行探索之前，先以 `ynpx @yarn-tool/ws-yarn-to-pnpm --write`（或 `pnpm dlx @yarn-tool/ws-yarn-to-pnpm --write`）執行轉換；需要限定目錄時加 `--cwd <dir>`。由該工具直接完成轉換，替代對 yarn 殘留的探索與盤點行為。若指令執行錯誤，則改以手動探索（回下列步驟 1 起的流程）。
 1. **盤點 yarn 殘留** — 在使用者指定的範圍內搜尋 `yarn run `、`yarn install `、`yarn add `、`yarn workspace `、`yarn-tool root`、`fix-ws-links`、`packageManager`。探索邊界以使用者指定的檔案為準，不預先掃描無關目錄；搜尋時依需求將目標限定於對應檔名或副檔名（如 `*.json`、`*.yaml`、`*.yml`），不做無限制掃描，避免結果混入無關雜訊。
 2. **改寫 scripts 指令** — 依 [command-mapping.md](./references/command-mapping.md) 將 yarn 指令換成 pnpm。
 3. **換算不支援的參數** — 見 [migration-pitfalls.md](./references/migration-pitfalls.md)（`-W` → 小寫 `-w`、`--ignore-engines` 移除等）。
@@ -47,7 +48,10 @@ tags:
 - **傳參分隔符 `--` 的去留由呼叫方式決定**：`pnpm run` 不需 `--`（引數直接加在 script 名稱後），`node --run` 需要 `--`；依改寫後的呼叫方式移除或保留（見 [command-mapping.md](./references/command-mapping.md)）。
 - **不新增 `packageManager` 欄位**（該欄位應刪除）。
 - **不探索非任務目標的檔案** — lockfile（`yarn.lock`、`pnpm-lock.yaml`）與 `.yarnrc` / `.yarnrc.yml` 等不屬遷移目標的檔案，不讀取、不搜尋；僅在使用者明確指定為目標時才處理。
-- **遷移只改設定檔**；`pnpm install` 等依賴異動須經使用者明確授權後才執行（見 [agent-operation-restrictions](../agent-operation-restrictions/SKILL.md)）。
+- **不為 README 增加安裝指令** — 為專案 README 新增或改寫安裝步驟（如安裝 pnpm、切換套件管理工具的說明）不屬遷移任務範圍：開發環境與使用者環境是不同的事情，README 屬使用者面向文件，未經明確指示不得變更。
+- **遷移只改設定檔**（package.json、lerna.json、CI workflow 等），不觸碰依賴狀態。
+- **不詢問也不報告是否刪除 lockfile** — `yarn.lock` 等 lockfile 的刪除與否不屬任務範圍，不主動提出、不在報告中提及。
+- **不執行、不思考、不報告安裝行為** — 依賴安裝（`pnpm install`、`yarn install` 等）不在任務範圍內：不執行、不將其列入計畫或待辦思考，也不在報告中提及。
 
 ## 相關資源
 
