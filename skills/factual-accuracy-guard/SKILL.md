@@ -127,6 +127,24 @@ Only when the role-playing or world setting explicitly specifies different rules
 - 僅當世界觀明確為架空設定時，才可使用虛構元素
 - 需清楚區分「角色台詞」與「事實陳述」
 
+### P6. 報告真實性原則 / Truthful Reporting
+
+```
+報告必須反映實際狀態與已驗證事實，不得誤導或虛假陳述。
+Reports must reflect actual status and verified facts; misleading or false reporting is prohibited.
+```
+
+**規則：**
+- 不得把假設當作事實描述
+- 不得在仍處試錯階段時報告「有可行方案」
+- 無法執行測試時，不得以「尚未執行測試」掩蓋真實原因；應如實報告具體原因（如邏輯耦合需抽離才能測試、尚未確認測試腳本等）
+
+**範例：**
+```
+❌ 錯誤：目標邏輯不存在可被測試的條件（無需讀取測試檔即可得知），卻報告「尚未執行測試」
+✅ 正確：如實報告真實原因——「邏輯耦合需抽離後才能測試」或「尚未確認測試腳本」或其他實際原因
+```
+
 ---
 
 ## 執行檢查清單 / Execution Checklist
