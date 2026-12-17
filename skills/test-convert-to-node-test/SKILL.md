@@ -1,16 +1,20 @@
 ---
 name: test-convert-to-node-test
 description: |-
-  將其他測試框架（Jest、Vitest、Bun、Mocha 等）轉換或遷移至 Node.js 原生測試（node:test + t.assert）的規範與實作指南。
+  將其他測試框架（Jest、Vitest、Bun、Mocha 等）轉換或遷移至 Node.js 原生測試（node:test + t.assert），以及新增、編寫與編輯 Node.js 原生測試的規範與實作指南。
 
   於執行相關行為前、執行期間、任務執行過程中發現、遭遇或涉及相關情況，或使用者提及相關內容時觸發（包含但不限於以下列舉的情境與關鍵字）：
   - 將測試轉換為 nodejs 原生測試
   - 測試遷移至 node:test
   - 建立 node:test 測試
+  - 新增／編寫 Node.js 原生測試案例
+  - 編輯既有 node:test 測試
   - "轉換為 node:test" / "轉為原生測試"
   - "Jest 轉 node:test" / "Vitest 轉 node:test" / "Bun 轉 node:test" / "Mocha 轉 node:test"
   - "測試框架遷移"
   - "node:test 斷言轉換" / "t.assert 規範"
+  - "撰寫 t.assert 斷言" / "t.assert 用法"
+  - "node:test 實踐指南"
   - "測試快照遷移至 node:test"
   - "Mock 遷移至 t.mock"
   - partialDeepStrictEqual
@@ -25,11 +29,14 @@ tags:
   - testing/bun
 ---
 
-# 測試轉換為 Node.js 原生測試規範 / Convert Tests to Node.js Native Test Runner
+# 測試轉換與 Node.js 原生測試實作規範 (Migration & Authoring Guide)
 
 ## 概述
 
-本技能提供將既有測試（Jest、Vitest、Bun、Mocha 等）完整轉換與遷移至 **Node.js 原生測試執行器（`node:test` + `t.assert`）** 的標準作業程序、語法對應與約束原則。
+本技能為 **Node.js 原生測試（`node:test` + `t.assert`）** 的規範與實作指南，承擔兩類任務：
+
+1. **轉換與遷移**：將既有測試（Jest、Vitest、Bun、Mocha 等）完整轉換至 Node.js 原生測試執行器，提供標準作業程序、語法對應與約束原則。
+2. **新增與編輯**：作為新增、編寫與編輯 Node.js 原生測試的實踐指南，涵蓋斷言寫法、部分比對、快照、Mock 與測試結構等規範。
 
 > 📌 **版本前提與探測限制**：執行遷移與改寫時，除非專案已明定版本，否則一律**假設處於支援 `node:test` 與 `t.assert` 的最新版 Node.js 環境（v22+ / v24+）**；不主動進行環境探測或版本查詢，若遇不相容將自錯誤訊息被動得知。
 
@@ -140,6 +147,8 @@ test('驗證字串轉換', (t: test.TestContext) => {
 **使用者已指名以特定指令執行時，不進行非必要的指令確認**：不預先驗證該指令是否存在、是否有效、版本是否相符；有效性於執行當下自然顯現，遇錯再依錯誤訊息被動處理。
 
 **禁止以「驗證指名指令如何運作」為由讀取任何檔案**：不推演、不查證該指令如何執行目標檔案類型（如 `.ts` 副檔名、type stripping、loader、匯入格式），不讀取 `package.json` 的 scripts 與 devDependencies 確認資源是否存在——指令能否運作屬**執行期事實**，不預先推演，於執行當下自然顯現。
+
+**Node.js 慣例：測試指令基本上都是 `run test`（如 `pnpm run test`）**，script 名稱慣例即 `test`；**不需主動查詢 `package.json` 來確認指令**——依慣例直接以模組管理工具 `run` 執行即可，遇錯再依錯誤訊息被動處理。
 
 **防禦性必要主張不構成例外**：「我需要知道環境有什麼」「這是必要的」式的不確定感不是任務需求；判準只有任務目標與使用者指名，不以 agent 自身的疑慮為準。
 

@@ -154,3 +154,4 @@
 - **禁止使用 opencode 的 `webfetch`、`websearch` 工具**：實際使用時經常遇到被網站禁止存取，應避免依賴。
 - **瀏覽網站**：改用 playwright-mcp 工具，以實際使用者的瀏覽器瀏覽網站。
 - **操作 GitHub**：改用 github CLI。
+- **尋找 py 路徑**：可使用 `ynpx find-py-cli`。
