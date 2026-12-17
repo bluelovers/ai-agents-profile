@@ -156,3 +156,4 @@
 - **瀏覽網站**：改用 playwright-mcp 工具，以實際使用者的瀏覽器瀏覽網站。
 - **操作 GitHub**：改用 github CLI。
 - **尋找 py 路徑**：可使用 `ynpx find-py-cli`。
+- **執行 Python 指令**：可使用 `ynpx find-py-cli run -- <args>`，以偵測到的 uv（`uv run`）或 python 執行。
