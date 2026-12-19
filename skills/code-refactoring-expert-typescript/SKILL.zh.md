@@ -1058,6 +1058,20 @@ interface IProfileSetting {
 
 > 📌 **豁免：** 外部持有的契約確實產出 `null`（第三方 API 資料、他處產生的 JSON）時，只有在程式碼真的消費該區別才算特定意圖；否則應在邊界正規化為 `undefined`，內部定義維持 `?:` / `| undefined`。
 
+**值同樣遵循此規則：** 不需要無意義的 `null`——除非賦予了 `null` 特殊意圖，否則直接使用 `undefined` 即可。而且多數時候根本不需要**顯式**撰寫：省略的屬性、裸 `return`、未初始化的變數本來就是 `undefined`。唯有當「顯式」本身承載意義時才寫 `= undefined` / `return undefined`——例如標示刻意的提早退出，或是**要求必須輸入、但允許 `null` / `undefined`** 的參數（`Partial` 的變種：呼叫端「顯式傳入缺席」本身就是訊號，該標記不可省略）。
+
+```typescript
+// ❌ 沒有意圖的無意義 `null`，加上多餘的顯式 undefined
+const config = { sort: null };
+function find(): IFoo | null { return null; }
+function reset(): void { return undefined; }
+
+// ✅ 預設：`undefined` 隱式存在——缺席就是缺席
+const config: { sort?: string } = {};
+function find(): IFoo | undefined { /* 找不到就直接走過去 */ }
+function reset(): void { /* 無需 return */ }
+```
+
 #### 🚫 硬性規則：falsity 語意一律用 `!` —— 不用 `!== undefined` / `!== null`
 
 當意圖單純是**假值／真值**判斷——「沒有可用的值」——判斷式必須寫 `!x`。寫成 `x !== undefined` 或 `x !== null` 等同宣稱一個程式碼實際上並未消費的標記專屬區別，且會靜默放行**另一個**缺席標記（或 `''`、`0`、`NaN`）。

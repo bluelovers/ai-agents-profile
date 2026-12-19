@@ -1081,6 +1081,20 @@ interface IProfileSetting {
 
 > 📌 **Exemption:** an externally owned contract that genuinely emits `null` (third-party API payload, JSON produced elsewhere) counts as a special intent only when that distinction is actually consumed in code. Otherwise normalize it to `undefined` at the boundary and keep the internal definition `?:` / `| undefined`.
 
+**Values follow the same rule:** no meaningless `null` — unless `null` has been given a special intent, just use `undefined` directly. And most of the time you don't even need to *explicitly* write it: an omitted property, a bare `return`, and an uninitialized variable are already `undefined`. Explicit `= undefined` / `return undefined` only when the explicitness itself carries meaning — for example, marking a deliberate early exit, or a parameter that **must be provided but may be `null` / `undefined`** (a variant of `Partial`: the caller consciously passing "absent" is itself the signal, so the marker cannot be dropped).
+
+```typescript
+// ❌ Gratuitous `null` with no special intent, plus a redundant explicit undefined
+const config = { sort: null };
+function find(): IFoo | null { return null; }
+function reset(): void { return undefined; }
+
+// ✅ Default: `undefined` implicit — absent means absent
+const config: { sort?: string } = {};
+function find(): IFoo | undefined { /* nothing found — just fall through */ }
+function reset(): void { /* no return needed */ }
+```
+
 #### 🚫 Hard Rule: For Falsy Semantics, Use `!` — Not `!== undefined` / `!== null`
 
 When the intent is simply **falsy / truthy** — "has no usable value" — the check must be `!x`. Spelling it as `x !== undefined` or `x !== null` claims a marker-specific distinction that the code does not actually consume, and it silently lets the *other* absent-marker (or `''`, `0`, `NaN`) through.
