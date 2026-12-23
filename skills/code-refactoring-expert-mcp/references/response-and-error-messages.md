@@ -88,6 +88,18 @@ TypeError: Cannot read properties of undefined (reading 'split')
 
 - **說明**：省略「我們／系統／您」等主詞與「似乎」等模糊語氣，直接給出狀態與可據以下一步的判斷依據（改用 `list`）；對 Agent 而言資訊密度更高且省 Token。
 
+### 範例 E：移除冗餘的回應框架字，直接給出狀態
+
+```text
+❌ Before:
+VERSION query answered: RetroArch 1.21.0
+
+✅ After:
+VERSION: RetroArch 1.21.0
+```
+
+- **說明**：`query answered` 屬冗餘的回應框架字，狀態已由鍵值本身表達；直接以 `VERSION: <值>` 給出結果，語意密度更高且省 Token，Agent 解析時無需先剝除前綴。
+
 ---
 
 ## 3. 檢查清單 (Checklist)
