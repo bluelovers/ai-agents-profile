@@ -346,7 +346,11 @@ Jest 與 Node.js 對錯誤比對的規則存在重要差異，遷移時特別容
 - **首次建立與更新快照**：
   - 首次建立快照時，Node.js 不會自動寫入，**必須帶 `--test-update-snapshots`**，否則測試會直接失敗。
   - 更新快照指令：`node --test --test-update-snapshots`。
-- **禁止將不帶 `--test-update-snapshots` 的指令視為驗證快照的手段**。
+- **禁止將不帶 `--test-update-snapshots` 的指令視為驗證快照的手段；執行一次即止**：
+  - 帶 `--test-update-snapshots` 執行並通過後，**立即結束驗證階段並回報結果**；禁止以「驗證快照比對／確認通過／收尾實測」等任何名義補跑第二次不帶該旗標的測試指令（除非首次執行失敗，或後續已實際修改程式碼）。
+  - **原因**：該次執行已同時執行測試內的互補斷言；立刻重跑不帶旗標的指令只會將剛生成的快照與自己比對，必然通過且資訊增量為零。
+  - **終止條件**：`❌ 建立快照後補跑 node --test / tsx --test`；`✅ 帶 --test-update-snapshots 執行一次並通過 → 直接回報完成`。
+  - 此輪帶旗標的執行本身即耗盡「收尾驗證只做一次」額度，不得拆成「先更新快照 → 再不帶旗標跑一次驗證」兩步。
 - **驗證快照應透過斷言**：快照與斷言的關係定義見 [test-file-best-practices §4 快照與斷言互補原則：不得偏廢](../test-file-best-practices/SKILL.md)。
 
 ### 解決 `TypeError: Converting circular structure to JSON`
@@ -543,6 +547,8 @@ describe('使用者服務', () => {
 | **Watch 模式** | `--watch` | `-w` | `--watch` |
 | **覆蓋率** | `--coverage` | `--coverage` | `--experimental-test-coverage`（或 `c8`） |
 
+> ⚠️ 帶 `--test-update-snapshots` 執行並通過後即已完成驗證（斷言已於同輪執行完畢），不得接續補跑不帶該旗標的第二次測試指令。
+
 ---
 
 ## 實戰轉換對照範例 (Before & After Walkthrough)
@@ -633,7 +639,7 @@ describe('UserService', () => {
 6. [ ] 已優先採用 `t.assert.partialDeepStrictEqual` 部分比對（物件、陣列、`Set`、`Map` 皆適用），測試僅斷言自身關注點；僅在完整性本身即是被測行為時才用完整斷言。
 7. [ ] 斷言保留錯誤訊息語意：優先 `t.assert.partialDeepStrictEqual(actual, { 關注欄位 })` 點名屬性，避免 `strictEqual(a[k], v)` 等裸值直譯（見「斷言寫法原則」）。
 8. [ ] `toThrow` / `rejects` 的字串與 RegExp 已正確修正（字串改為 `{ message: /pattern/ }`，RegExp 考慮 `error.toString()` 格式）。
-9. [ ] 快照測試已改用 `t.assert.snapshot()` 或共用 helper，且首次執行帶有 `--test-update-snapshots`。
+9. [ ] 快照測試已改用 `t.assert.snapshot()` 或共用 helper，且首次執行帶有 `--test-update-snapshots`；執行通過後未再補跑不帶該旗標的第二次測試（單次執行即結束驗證）。
 10. [ ] 未為保留既有快照的路徑與檔名而改寫、搬移或新增設定；快照路徑與檔名交由測試框架決定。
 11. [ ] 共用 helper 已集中於 `helpers/` 或 `test-utils/` 目錄匯出，未在各檔重複貼上。
 12. [ ] Mock 與 Spy 已轉換為 `t.mock.fn()` 與 `t.mock.method()`。
