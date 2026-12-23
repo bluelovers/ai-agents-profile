@@ -98,15 +98,46 @@ range: 行號範圍，採 1-based 閉區間。
 
 - **說明**：`"10-"` 屬非一般寫法，簡短列出可避免呼叫者猜錯格式或改用無效值。
 
+### 範例 F：精簡 Schema 重複約束與環境變數預設值
+
+```text
+❌ Before (Schema 已宣告 minimum: 64, maximum: 640):
+The longest side of the captured frame in pixels (64–640); the built-in
+GET_FRAME scales down to fit. Unset falls back to the MY_FRAME_SIZE
+environment setting, then to the server's own default (320).
+
+✅ After:
+The longest side of the captured frame screenshot in pixels (default: MY_FRAME_SIZE or 320).
+```
+
+- **說明**：移除已由 Schema 表達的 `(64–640)` 與底層命令縮放實作細節；保留精簡的預設值回退標註（省略內部解析規則如 `1/true/yes/on`）。
+
+### 範例 G：單端標註前置呼叫、移除錯誤包裝與載體格式
+
+```text
+❌ Before:
+list_native_tools: List tools on the built-in MCP server (nightly builds). Call before call_native_tool. Fails on HTTP 401.
+call_native_tool: Invoke a tool on the built-in MCP server (prefer curated tools). Call list_native_tools first. Transport/HTTP 401 errors raise; tool failures carry '[isError]' prefix. May return inline PNG image blocks.
+
+✅ After:
+list_native_tools: List the tools and inputSchemas exposed by the built-in MCP server.
+call_native_tool: Invoke a tool on the built-in MCP server (prefer curated tools); call list_native_tools first.
+```
+
+- **說明**：前置呼叫順序只在 `call_native_tool` 標註一次；移除可交由 `instructions` 或錯誤訊息承擔的環境前提／HTTP 診斷，以及 `raise`、`[isError]` 前綴、`inline PNG image blocks` 等包裝與載體細節。
+
 ---
 
 ## 3. 審查檢查清單 (Review Checklist)
 
-- [ ] 工具 `description` 是否在第一句即清楚說明用途，並在有相似工具時標明差異或適用時機？
-- [ ] 是否已移除所有呼叫者無需知道的實作細節（內部函式、套件、資料結構、快取／流程步驟）？
-- [ ] 是否已將跨工具共通前提與政策抽回 MCP `instructions`，避免在多個工具重複貼上？
-- [ ] 是否已移除與 Schema（型別、必填、Enum）重複的冗餘敘述？
-- [ ] 是否已移除無額外資訊量的一般性範例？
-- [ ] 對於非直覺格式、特殊值、省略／空值差異、互斥／相依參數等非一般使用狀況，是否已提供簡潔清楚的說明或範例？
+- [ ] 工具 `description` 是否在第一句即清楚說明用途，並在有相似工具時標明差異或優先選用時機？
+- [ ] 若工具具有無法從名稱推知的副作用 (Side Effects)，是否仍保留簡潔警示（未因精簡誤刪）？
+- [ ] 跨工具呼叫順序是否僅在有前置需求的一端標註一次（避免雙向重複）？
+- [ ] 是否已移除所有呼叫者無需知道的實作細節（內部函式、套件、底層命令名、特例推導、錯誤包裝與載體格式）？
+- [ ] 是否已將跨工具共通前提與政策抽回 MCP `instructions`，避免在多個工具重複貼上（且自明狀態碼不在描述預先列舉）？
+- [ ] 是否已移除與 Schema（型別、必填、Enum、`minimum`/`maximum` 等約束）重複的冗餘敘述？
+- [ ] 環境變數預設值是否採精簡標記（省略內部解析規則如 `1/true/yes/on`）？
+- [ ] 是否已移除無額外資訊量的一般性範例與可預期行為補充？
+- [ ] 對於非直覺格式、特殊空狀態／回傳值、省略／空值差異、互斥／相依參數等非一般使用狀況，是否已提供簡潔清楚的說明或範例？
 - [ ] 描述中的預設值、範圍、Enum 語意與術語是否與實際 Schema／程式碼維持單一事實來源且一致？
 - [ ] 描述與 `instructions` 是否未假設特定 Agent 環境具有特定名稱的外部工具？
