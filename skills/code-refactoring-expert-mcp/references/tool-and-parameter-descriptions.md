@@ -141,3 +141,4 @@ call_native_tool: Invoke a tool on the built-in MCP server (prefer curated tools
 - [ ] 對於非直覺格式、特殊空狀態／回傳值、省略／空值差異、互斥／相依參數等非一般使用狀況，是否已提供簡潔清楚的說明或範例？
 - [ ] 描述中的預設值、範圍、Enum 語意與術語是否與實際 Schema／程式碼維持單一事實來源且一致？
 - [ ] 描述與 `instructions` 是否未假設特定 Agent 環境具有特定名稱的外部工具？
+- [ ] 描述是否以 Agent 為主要服務對象，省略完整的自然語言主詞與客套句式，直接表達語意與判斷依據？
