@@ -136,7 +136,7 @@ Retrieve a retroarch_press_until job by ID: the native PRESS answer (frames / me
 Retrieve a retroarch_press_until job by ID: native PRESS answer, still running, or failed
 ```
 
-- **說明**：`as JSON` 屬傳輸載體格式；欄位清單屬回應結構，應由回應本身承擔（SSoT），預先列舉不僅冗餘，欄位變更時還會與回應各自維護而漂移。描述僅保留用途（by ID）與三種狀態，供呼叫者判斷後續動作。
+- **說明**：欄位清單屬回應結構，應由回應本身承擔，預先列舉不僅冗餘，欄位變更時還會與回應各自維護而漂移。主規則要求提供「判斷結果與決定下一步所需的資訊」，但欄位名清單不屬此列——判斷所需的是狀態與摘要值，而非回應結構。描述僅保留用途與狀態，供呼叫者判斷後續動作。
 
 ---
 
