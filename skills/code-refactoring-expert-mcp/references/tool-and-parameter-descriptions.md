@@ -138,6 +138,18 @@ Retrieve a retroarch_press_until job by ID: native PRESS answer, still running, 
 
 - **說明**：欄位清單屬回應結構，應由回應本身承擔，預先列舉不僅冗餘，欄位變更時還會與回應各自維護而漂移。主規則要求提供「判斷結果與決定下一步所需的資訊」，但欄位名清單不屬此列——判斷所需的是狀態與摘要值，而非回應結構。描述僅保留用途與狀態，供呼叫者判斷後續動作。
 
+### 範例 I：後續步驟指引由回應帶出，不寫入描述
+
+```text
+❌ Before:
+Start a frame-exact press: hold control for frames, let go, then run on until the condition holds; finishes paused. Returns a job ID — fetch the outcome with retroarch_press_until_result(id).
+
+✅ After:
+Start a frame-exact press: hold control for frames, let go, then run on until the condition holds; finishes paused.
+```
+
+- **說明**：`Returns a job ID` 屬回應結構預列；`fetch the outcome with ...` 屬後續步驟指引，兩者皆由回應負責——回應直接帶出 job ID 與下一步 `retroarch_press_until_result(id)`（狀態＋後續判斷依據），描述僅保留用途與狀態。
+
 ---
 
 ## 3. 審查檢查清單 (Review Checklist)
@@ -152,6 +164,7 @@ Retrieve a retroarch_press_until job by ID: native PRESS answer, still running, 
 - [ ] 是否已移除無額外資訊量的一般性範例與可預期行為補充？
 - [ ] 對於非直覺格式、特殊空狀態／回傳值、省略／空值差異、互斥／相依參數等非一般使用狀況，是否已提供簡潔清楚的說明或範例？
 - [ ] 描述是否未預先列舉回應欄位清單與傳輸載體格式（回應結構由回應本身承擔，避免與實際回應漂移）？
+- [ ] 工具描述是否未寫「回傳 X — 再呼叫 Y(id)」式後續步驟指引（回傳結構與下一步由回應帶出）？
 - [ ] 描述中的預設值、範圍、Enum 語意與術語是否與實際 Schema／程式碼維持單一事實來源且一致？
 - [ ] 描述與 `instructions` 是否未假設特定 Agent 環境具有特定名稱的外部工具？
 - [ ] 描述是否以 Agent 為主要服務對象，省略完整的自然語言主詞與客套句式，直接表達語意與判斷依據？
