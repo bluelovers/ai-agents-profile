@@ -1311,6 +1311,14 @@ function createUser(request: ICreateUserRequest): IUser { /* ... */ }
 
 **Core concept:** When a downstream function needs only some fields of the caller's options, the caller must **not manually unpack and forward them field by field** — hand over the whole `opts` and derive the downstream parameter type via `ITSPickAndPartialOther`: **the specified keys are kept unchanged (preserving their original required / optional / readonly modifiers), while all other keys become optional**.
 
+> ✅ **Design guideline: use object parameters (Options Pattern) in moderation — do not grow arity or sever traceability.** When designing parameters, hold growing options in an object parameter instead of continuously increasing the number of positional parameters (Long Parameter List); the parameter type must derive from the source type (`ITSPickAndPartialOther` / `Pick`, etc.) — **never hand-write a subset copy**, because copying the signature severs the reference chain to the source and breaks Type Traceability.
+>
+> **What counts as "in moderation":** with few, fixed parameters that are not expected to grow, positional parameters remain readable; switch to an object parameter only when the options will grow, may be extended later, or need to express source semantics.
+
+> 🚫 **Hard Rule: Avoid splitting and reassembling parameters unless genuinely necessary.** When passing and designing parameters, do **not** unpack a whole options object into individual positional parameters and forward them one by one, and do **not** perform "unpack → merge with other parameters → reassemble" flows — a split that is later recombined is a meaningless shape oscillation at the boundary, and the assembly logic ends up scattered across caller and callee, which is exactly where boilerplate and mis-ordering/omission bugs come from.
+>
+> **What counts as necessary:** only parameters genuinely independent of the options (callbacks, target values, error handlers), or a public minimal API where callers cannot be expected to hold the options object. Otherwise pass the whole object through.
+
 ```typescript
 // ❌ Anti-pattern: caller unpacks manually — boilerplate, omission and mis-ordering risks grow with every field
 copyStaticFiles(opts: ICopyStaticFilesOptionsRuntime<K>) {
