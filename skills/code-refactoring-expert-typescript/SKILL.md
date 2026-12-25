@@ -878,6 +878,8 @@ const NRT_ENV_KEYS = [
 - **Derive, don't rebuild** — when a utility type already exists, referencing it preserves traceability (SSoT); re-implementing it locally is the same copy smell as re-listing members.
 - **Reuse over duplication** — a shared, versioned type-level library is the single source of truth for type logic, instead of each file maintaining its own variant.
 
+> 📚 **Optionality tools & existing-reference index**: [ts-type Convenience Types: Optionality Manipulation & Convenience Logic](./references/ts-type-optionality.md)
+
 ---
 
 ### 2. Separation of Responsibilities (File-Level)
