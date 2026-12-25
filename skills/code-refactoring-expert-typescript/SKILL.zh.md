@@ -1302,6 +1302,34 @@ interface ICreateUserRequest {
 function createUser(request: ICreateUserRequest): IUser { /* ... */ }
 ```
 
+#### 參數收斂 (Parameter Convergence)：整份 `opts` 直傳下游
+
+**核心概念：** 下游函式只需上游 options 的部分欄位時，呼叫端**不應手動拆出、逐項轉傳**——直接轉交整份 `opts`，下游參數型別以 `ITSPickAndPartialOther` 衍生：**保留指定鍵不變（維持原本的必選／可選／唯讀屬性），其餘鍵變為可選**。
+
+```typescript
+// ❌ 反模式：呼叫端手動拆裝——樣板、漏傳與錯序風險隨欄位成長
+copyStaticFiles(opts: ICopyStaticFilesOptionsRuntime<K>) {
+    mergeIgnoreFiles(opts.cwd, opts.file_map, opts.ignoreFilesSnapshot);
+}
+
+// ✅ 正確：整份轉交；下游參數型別由來源型別衍生
+copyStaticFiles(opts: ICopyStaticFilesOptionsRuntime<K>) {
+    mergeIgnoreFiles(opts);
+}
+
+function mergeIgnoreFiles<K>(
+    options: ITSPickAndPartialOther<ICopyStaticFilesOptionsRuntime<K>, 'cwd' | 'file_map' | 'ignoreFilesSnapshot'>,
+) {
+    const { cwd, file_map, ignoreFilesSnapshot } = options;
+    // ...
+}
+```
+
+**為什麼重要：**
+- **減少多餘非必要的拆分** — 呼叫端不再逐欄位組裝參數，消除樣板與錯置／漏傳的出錯機率；欄位增刪只改動下游參數型別，呼叫端簽名不受影響。
+- **增強未來維護性** — 下游日後多讀一個執行期選項（如旗標或設定），只需把它加進指定鍵集合，**所有呼叫端零改動**——這是參數物件化 (Parameter Object) 與型別可追溯性 (Type Traceability) 的共同紅利。
+- **契約仍精確** — 指定鍵（`cwd`、`file_map` 維持必選，`ignoreFilesSnapshot` 維持可選）保留來源的選用性與唯讀語意，其餘鍵放寬為可選：下游只對真正消費的鍵提出要求，呼叫端直傳整份 `opts` 即可通過。
+
 #### Replace any with Unknown + Type Guard
 
 ```typescript

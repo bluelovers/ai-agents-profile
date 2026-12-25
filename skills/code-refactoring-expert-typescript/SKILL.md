@@ -1305,6 +1305,34 @@ interface ICreateUserRequest {
 function createUser(request: ICreateUserRequest): IUser { /* ... */ }
 ```
 
+#### Parameter Convergence: Pass the Whole `opts` Through
+
+**Core concept:** When a downstream function needs only some fields of the caller's options, the caller must **not manually unpack and forward them field by field** — hand over the whole `opts` and derive the downstream parameter type via `ITSPickAndPartialOther`: **the specified keys are kept unchanged (preserving their original required / optional / readonly modifiers), while all other keys become optional**.
+
+```typescript
+// ❌ Anti-pattern: caller unpacks manually — boilerplate, omission and mis-ordering risks grow with every field
+copyStaticFiles(opts: ICopyStaticFilesOptionsRuntime<K>) {
+    mergeIgnoreFiles(opts.cwd, opts.file_map, opts.ignoreFilesSnapshot);
+}
+
+// ✅ Correct: pass the whole object; the downstream parameter type derives from the source type
+copyStaticFiles(opts: ICopyStaticFilesOptionsRuntime<K>) {
+    mergeIgnoreFiles(opts);
+}
+
+function mergeIgnoreFiles<K>(
+    options: ITSPickAndPartialOther<ICopyStaticFilesOptionsRuntime<K>, 'cwd' | 'file_map' | 'ignoreFilesSnapshot'>,
+) {
+    const { cwd, file_map, ignoreFilesSnapshot } = options;
+    // ...
+}
+```
+
+**Why this matters:**
+- **Eliminates unnecessary splitting** — the caller no longer assembles arguments field by field, removing boilerplate and mis-ordering/omission mistakes; adding or removing a field only changes the downstream parameter type, never the call-site signature.
+- **Improves future maintainability** — when the downstream later reads one more runtime option (a flag or setting), only add it to the specified-key set; **every caller stays untouched** — the combined payoff of Parameter Object and Type Traceability.
+- **The contract stays precise** — the specified keys keep their source optionality and readonly semantics (`cwd` and `file_map` stay required, `ignoreFilesSnapshot` stays optional) while the remaining keys are relaxed to optional: the downstream only demands the keys it actually consumes, and the caller passes the whole `opts` straight through.
+
 #### Replace any with Unknown + Type Guard
 
 ```typescript
