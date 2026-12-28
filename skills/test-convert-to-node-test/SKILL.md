@@ -1,22 +1,16 @@
 ---
 name: test-convert-to-node-test
 description: |-
-  將其他測試框架（Jest、Vitest、Bun、Mocha 等）轉換或遷移至 Node.js 原生測試（node:test + t.assert），以及新增、編寫與編輯 Node.js 原生測試的規範與實作指南。
+  將其他測試框架（Jest、Vitest、Bun、Mocha 等）轉換或遷移至 Node.js 原生測試（node:test + t.assert），
+  以及新增、編寫與編輯 Node.js 原生測試的規範與實作指南。
 
   於執行相關行為前、執行期間、任務執行過程中發現、遭遇或涉及相關情況，或使用者提及相關內容時觸發（包含但不限於以下列舉的情境與關鍵字）：
-  - 將測試轉換為 nodejs 原生測試
-  - 測試遷移至 node:test
-  - 建立 node:test 測試
-  - 新增／編寫 Node.js 原生測試案例
+  - 新增／編寫／轉換 Node.js 原生測試案例
   - 編輯既有 node:test 測試
   - "轉換為 node:test" / "轉為原生測試"
   - "Jest 轉 node:test" / "Vitest 轉 node:test" / "Bun 轉 node:test" / "Mocha 轉 node:test"
   - "測試框架遷移"
-  - "node:test 斷言轉換" / "t.assert 規範"
-  - "撰寫 t.assert 斷言" / "t.assert 用法"
-  - "node:test 實踐指南"
   - "測試快照遷移至 node:test"
-  - "Mock 遷移至 t.mock"
   - partialDeepStrictEqual
 tags:
   - agents/skills
