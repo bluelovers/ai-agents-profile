@@ -180,4 +180,4 @@ test('非同步驗證拋錯', async (t: test.TestContext) => {
 2. **快照檔案位置**：
    預設產生的快照檔案名為 `<test-file-name>.snapshot`，存於該測試檔相同資料夾內。
 3. **CI 環境**：
-   CI 環境若遺漏快照或快照不一致，必須由本地產生並提交，CI 中不應傳入 `--test-update-snapshots`。
+   CI 環境若遺漏快照或快照不一致，必須由本地產生並提交。

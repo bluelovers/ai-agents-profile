@@ -84,18 +84,6 @@ test('驗證字串轉換', (t: test.TestContext) => {
 });
 ```
 
-#### 為什麼必須使用 `t.assert`？
-
-1. **斷言計數追蹤（Assertion Plan & Count）**：
-   - `t.assert` 是綁定於當前測試上下文（`TestContext`）的斷言代理。
-   - 只有透過 `t.assert` 呼叫的斷言才會被 `node:test` 執行器計入測試案例的斷言數，對應 Jest 等框架回報的斷言數與 plan 檢驗。
-   - 使用獨立的 `node:assert/strict` 時，執行器無法感知斷言的發生，斷言數統計將保持為 0。
-2. **測試生命週期與子測試隔離（Subtest Isolation & Diagnostics）**：
-   - `t.assert` 能精確將斷言失敗定位在對應的子測試或測試步驟中，並附帶該測試步驟的診斷資訊。
-   - 若使用全域或獨立的 `assert`，在非同步並行或深層巢狀子測試中，失敗堆疊與錯誤關聯可能無法精準歸屬至該特定測試案例。
-3. **避免冗餘頂層匯入**：
-   - 使用 `t.assert` 讓測試檔通常**不需要**再額外 `import assert from 'node:assert/strict'`，減少模組污染。
-
 #### 允許使用 `node:assert/strict` 的三大例外情境
 
 僅在以下情境下，才允許使用獨立的 `node:assert` 或 `node:assert/strict`：
@@ -130,7 +118,7 @@ test('驗證字串轉換', (t: test.TestContext) => {
   - 測試案例的名稱、輸入參數、預期回傳值與 Mock 定義已完整體現受測行為的合約，**不得主動深入閱讀與轉換無關的被測試業務代碼底層實作**。
 - **嚴禁預先讀取快照檔（Snapshot）內容**：
   - 遷移快照測試時，只需將語法轉換為相應的原生快照 API（如 `t.assert.snapshot()` 或 `toMatchSnapshot(t, ...)` helper）。
-  - 快照檔案的內容由測試執行器在帶入 `--test-update-snapshots` 旗標時自動建立或校驗，**主動讀取 `.snap` 或 `.snapshot` 的檔案內容屬禁止的前置探索**。
+  - 快照檔案的內容由測試執行器於執行測試時自動建立或校驗，**主動讀取 `.snap` 或 `.snapshot` 的檔案內容屬禁止的前置探索**。
 - **嚴禁主動偵測環境（Node.js 版本、tsx 路徑等）**：
   - 一律假設處於支援最新特性的現代 Node.js 環境。
   - **禁止主動執行指令偵測環境**（如 `node -v`、`which tsx`、查詢 `package.json` 中的各類執行路徑等）；若有環境不相容，執行測試時自然會被動地從錯誤訊息中得知，無需事前主動探查。
@@ -181,28 +169,13 @@ import { after, afterEach, before, beforeEach, describe, it, test, type TestCont
 
 | 原始斷言 (Jest / Vitest / Bun) | Node.js 原生測試 (`t.assert`) | 說明與改寫注意事項 |
 |--------------------------------|-------------------------------|-------------------|
-| `expect(a).toBe(b)` | ✅ `t.assert.strictEqual(a, b)` | 嚴格相等（`===`） |
-| `expect(a).not.toBe(b)` | ✅ `t.assert.notStrictEqual(a, b)` | 嚴格不相等（`!==`） |
-| `expect(a).toEqual(b)` | ⚠️ `t.assert.deepStrictEqual(a, b)` | 比 Jest 嚴格：比對型別標記與原型 |
-| `expect(a).toStrictEqual(b)` | ✅ `t.assert.deepStrictEqual(a, b)` | 語意最接近 |
 | `expect(a).toMatchObject(b)` | ⚠️ `t.assert.partialDeepStrictEqual(a, b)` | v22.13.0+ / v23.4.0+，部分深度比對；物件、陣列、`Set`、`Map` 皆適用，優先使用（詳見「部分比對優先原則」） |
-| `expect(a).toHaveProperty(k, v)` | ⚠️ `t.assert.strictEqual(a[k], v)` | 需自行讀取屬性比對；存在性可用 `'k' in a` |
-| `expect(a).toHaveLength(n)` | ❌ `t.assert.strictEqual(a.length, n)` | 需直接斷言 `.length` 屬性 |
-| `expect(a).toBeGreaterThan(b)` | ⚠️ `t.assert.ok(a > b)` | 無專用 matcher，以布林斷言表達 |
-| `expect(a).toBeGreaterThanOrEqual(b)` | ⚠️ `t.assert.ok(a >= b)` | 無專用 matcher，以布林斷言表達 |
-| `expect(a).toBeLessThan(b)` | ⚠️ `t.assert.ok(a < b)` | 無專用 matcher，以布林斷言表達 |
-| `expect(a).toBeLessThanOrEqual(b)` | ⚠️ `t.assert.ok(a <= b)` | 無專用 matcher，以布林斷言表達 |
-| `expect(a).toBeCloseTo(b, p)` | ⚠️ `t.assert.ok(Math.abs(a - b) < 10 ** -p)` | 浮點精度比對 |
-| `expect(a).toContain(item)` | ⚠️ `t.assert.ok(a.includes(item))` | 陣列或字串包含 |
 | `expect(a).toContainEqual(item)` | ⚠️ `t.assert.ok(a.some(x => isDeepStrictEqual(x, item)))` | 需搭配 `node:util` 的 `isDeepStrictEqual` |
 | `expect(a).toMatch(regex)` | ✅ `t.assert.match(a, regex)` | **僅接受 RegExp**，不接受純字串 |
 | `expect(a).not.toMatch(regex)` | ✅ `t.assert.doesNotMatch(a, regex)` | 正則不匹配 |
 | `expect(a).toBeNull()` | ✅ `t.assert.strictEqual(a, null)` | Null 檢查 |
 | `expect(a).toBeUndefined()` | ✅ `t.assert.strictEqual(a, undefined)` | Undefined 檢查 |
 | `expect(a).toBeDefined()` | ✅ `t.assert.notStrictEqual(a, undefined)` | 已定義檢查 |
-| `expect(a).toBeTruthy()` | ⚠️ `t.assert.ok(a)` | 真值檢查 |
-| `expect(a).toBeFalsy()` | ⚠️ `t.assert.ok(!a)` | 假值檢查 |
-| `expect(a).toBeInstanceOf(Class)` | ⚠️ `t.assert.ok(a instanceof Class)` | 實例檢查 |
 | `expect(fn).toThrow(expected)` | ✅ `t.assert.throws(fn, expected)` | 詳見下方 `toThrow` 形式差異 |
 | `expect(fn).not.toThrow()` | ⚠️ `t.assert.doesNotThrow(fn)` | 不拋出錯誤 |
 | `await expect(p).rejects.toThrow(...)` | ✅ `await t.assert.rejects(p, ...)` | 非同步拋錯（`error` 參數同 `throws`） |
@@ -343,14 +316,12 @@ Jest 與 Node.js 對錯誤比對的規則存在重要差異，遷移時特別容
 ### 快照檔案與 CLI
 
 - **快照路徑與儲存位置由測試框架管理，不主動思考或描述**：快照的路徑、所在目錄、檔名與儲存格式一律由測試框架自行決定與推導，此類細節屬執行期事實，**不推演、不記載、不在文字中描述其位置**，於執行當下自然顯現。與本次重構／遷移任務無關，不得為保留或遷就舊路徑、舊檔名而改寫程式碼、搬移檔案或新增設定，亦不得為此進行任何探索；轉換後由目標框架自行推導並建立。
-- **首次建立與更新快照**：
-  - 首次建立快照時，Node.js 不會自動寫入，**必須帶 `--test-update-snapshots`**，否則測試會直接失敗。
-  - 更新快照指令：`node --test --test-update-snapshots`。
-- **禁止將不帶 `--test-update-snapshots` 的指令視為驗證快照的手段；執行一次即止**：
-  - 帶 `--test-update-snapshots` 執行並通過後，**立即結束驗證階段並回報結果**；禁止以「驗證快照比對／確認通過／收尾實測」等任何名義補跑第二次不帶該旗標的測試指令（除非首次執行失敗，或後續已實際修改程式碼）。
-  - **原因**：該次執行已同時執行測試內的互補斷言；立刻重跑不帶旗標的指令只會將剛生成的快照與自己比對，必然通過且資訊增量為零。
-  - **終止條件**：`❌ 建立快照後補跑 node --test / tsx --test`；`✅ 帶 --test-update-snapshots 執行一次並通過 → 直接回報完成`。
-  - 此輪帶旗標的執行本身即耗盡「收尾驗證只做一次」額度，不得拆成「先更新快照 → 再不帶旗標跑一次驗證」兩步。
+- **收尾驗證只做一次；執行一次即止（共用同一額度）**：
+  - 型別測試、快照測試／更新、斷言測試**全部屬於同一個測試次數額度，總共只執行一次**（而非各別執行一次）。
+  - 執行測試並通過後，**立即結束驗證階段並回報結果**；禁止以「驗證快照比對／確認通過／收尾實測／更改測試框架參數」等任何名義補跑第二次測試指令（除非執行失敗，或後續已實際修改程式碼）。
+  - **原因**：立刻重跑只會將剛生成的快照與自己比對，必然通過且資訊增量為零。
+  - **終止條件**：`❌ 建立快照後補跑 node --test / tsx --test`；`✅ 執行一次並通過 → 直接回報完成`。
+  - 此輪執行本身即耗盡唯一額度，不得拆成「先建立快照 → 再跑一次驗證」或「先型別測試 → 再跑一次斷言／快照測試」等多步執行。
 - **驗證快照應透過斷言**：快照與斷言的關係定義見 [test-file-best-practices §4 快照與斷言互補原則：不得偏廢](../test-file-best-practices/SKILL.md)。
 
 ### 解決 `TypeError: Converting circular structure to JSON`
@@ -543,11 +514,10 @@ describe('使用者服務', () => {
 | **執行測試** | `jest` | `vitest run` | `node --test` / `tsx --test` |
 | **執行特定路徑** | `jest path/to/file` | `vitest path/to/file` | `node --test path/to/file` |
 | **名稱篩選** | `-t <pattern>` | `-t <pattern>` | `--test-name-pattern="<pattern>"` |
-| **快照更新/建立** | `-u` | `-u` | `--test-update-snapshots` |
 | **Watch 模式** | `--watch` | `-w` | `--watch` |
 | **覆蓋率** | `--coverage` | `--coverage` | `--experimental-test-coverage`（或 `c8`） |
 
-> ⚠️ 帶 `--test-update-snapshots` 執行並通過後即已完成驗證（斷言已於同輪執行完畢），不得接續補跑不帶該旗標的第二次測試指令。
+> ⚠️ 收尾驗證只做一次；執行一次即止——型別測試、快照測試／更新、斷言測試共用同一個測試次數額度，總共只執行一次（而非各別執行一次）。測試執行並通過後即已完成驗證，禁止以「驗證快照比對／確認通過／收尾實測／更改測試框架參數」等任何名義補跑第二次測試指令（除非執行失敗，或後續已實際修改程式碼）。
 
 ---
 
@@ -639,7 +609,7 @@ describe('UserService', () => {
 6. [ ] 已優先採用 `t.assert.partialDeepStrictEqual` 部分比對（物件、陣列、`Set`、`Map` 皆適用），測試僅斷言自身關注點；僅在完整性本身即是被測行為時才用完整斷言。
 7. [ ] 斷言保留錯誤訊息語意：優先 `t.assert.partialDeepStrictEqual(actual, { 關注欄位 })` 點名屬性，避免 `strictEqual(a[k], v)` 等裸值直譯（見「斷言寫法原則」）。
 8. [ ] `toThrow` / `rejects` 的字串與 RegExp 已正確修正（字串改為 `{ message: /pattern/ }`，RegExp 考慮 `error.toString()` 格式）。
-9. [ ] 快照測試已改用 `t.assert.snapshot()` 或共用 helper，且首次執行帶有 `--test-update-snapshots`；執行通過後未再補跑不帶該旗標的第二次測試（單次執行即結束驗證）。
+9. [ ] 快照測試已改用 `t.assert.snapshot()` 或共用 helper；型別測試、快照測試／更新、斷言測試共用同一個測試次數額度、總共只執行一次，未以任何名義補跑第二次測試指令（除非執行失敗，或後續已實際修改程式碼）。
 10. [ ] 未為保留既有快照的路徑與檔名而改寫、搬移或新增設定；快照路徑與檔名交由測試框架決定。
 11. [ ] 共用 helper 已集中於 `helpers/` 或 `test-utils/` 目錄匯出，未在各檔重複貼上。
 12. [ ] Mock 與 Spy 已轉換為 `t.mock.fn()` 與 `t.mock.method()`。
