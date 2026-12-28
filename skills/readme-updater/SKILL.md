@@ -24,7 +24,7 @@ Analyze project structure, check README completeness, and provide updates.
 ## Workflow
 
 1. **Analyze project structure** - Determine if monorepo or single project (read `lerna.json` → `pnpm-workspace.yaml` → `package.json`, **stop at first hit**)
-2. **Collect paths only** - Record file/directory paths and existence-derived info; **no content reads**; first try `pnpm -r ls --depth -1` (出錯 → fallback 原有路徑掃描); then build the **todo path list** and re-remind: **one by one**
+2. **Collect paths only** - Record file/directory paths and existence-derived info; **no content reads**; first try `ynpx @yarn-tool/ws-pkg-summary --workspace`（單一套件不加旗標; 出錯 → fallback 原有路徑掃描）; then build the **todo path list** and re-remind: **one by one**
 3. **Check sub-packages** - For monorepos, process packages **one by one**; user's extra per-package tasks run in that package's turn (see Monorepo Handling). Sub-task/sub-agent groups: ONE BY ONE (分析 → 更新), 回報僅在組結束/停止時
 4. **Root README phase** - 分析／更新 root README（必備：專案主要功能/負責內容、主套件介紹；其餘皆選填）— **永遠在所有路徑結束後執行**，除非使用者要求提前
 5. **Generate report** - List missing/outdated sections
@@ -57,25 +57,34 @@ Do not open, read, or scan file contents at this stage.
 > Exception: the earlier **Detect Monorepo** stage may read config files,
 > but only following its stop-at-first-hit rule above.
 
-#### Fast path: pnpm 套件列表指令
+#### Fast path: 專案結構探索指令 (ws-pkg-summary)
 
-先直接嘗試以指令收集套件列表：
+先直接嘗試以指令收集套件清單與結構：
 
 ```bash
-pnpm -r ls --depth -1
+# monorepo（workspace）
+ynpx @yarn-tool/ws-pkg-summary --workspace
+# 或
+pnpm dlx @yarn-tool/ws-pkg-summary --workspace
+
+# 單一套件（single project）— 不需傳遞 --workspace
+ynpx @yarn-tool/ws-pkg-summary
+# 或
+pnpm dlx @yarn-tool/ws-pkg-summary
 ```
 
-- **成功** → 從輸出取得各套件的名稱與路徑，直接填入 todo path list。
-- **出錯** → 可能不是 pnpm 專案（或未安裝 pnpm），**改用原有方案**：
-  依 `packages/`、`apps/` 等目錄結構逐一列出路徑。
+- **成功** → 從輸出取得各套件的名稱、路徑與原始檔 (Source)／測試檔 (Test) 分佈，直接填入 todo path list。
+- **出錯** → **改用原有方案**：依 `packages/`、`apps/` 等目錄結構逐一列出路徑。
 
 ```
-pnpm -r ls --depth -1
-    ├─ 成功 → 套件列表（名稱 + 路徑）→ todo 列表
+ynpx @yarn-tool/ws-pkg-summary [--workspace]
+    ├─ 成功 → 套件清單（名稱 + 路徑）→ todo 列表
     └─ 出錯 → fallback：原有路徑掃描方案（僅目錄路徑，不讀內容）
 ```
 
-- 此指令只為**列出套件清單**；其輸出不得用來判斷「哪個套件需要更新」。
+- `--workspace` **僅用於 monorepo**；單一套件專案直接執行、**不傳遞該旗標**。
+- 兩種啟動方式（`ynpx` / `pnpm dlx`）等效，任選其一即可，直接呼叫失敗時才換另一種。
+- 此指令只為**列出套件清單與結構探索**；其輸出不得用來判斷「哪個套件需要更新」。
 - 無論走哪條路，收集階段結束時的產物都相同：**純路徑 todo 列表**。
 
 | Source | Extract (path-level only) |
@@ -83,7 +92,7 @@ pnpm -r ls --depth -1
 | Root config files | Paths exist: `package.json`, `pyproject.toml`, lockfiles |
 | `docs/` directory | Path exists; list file paths under it (names only) |
 | Code structure | Top-level directory paths only |
-| Sub-packages | Directory paths + package name from each dir path/manifest path, **or via `pnpm -r ls --depth -1`** (queue for one-by-one processing) |
+| Sub-packages | Directory paths + package name from each dir path/manifest path, **or via `ynpx @yarn-tool/ws-pkg-summary [--workspace]`** (queue for one-by-one processing) |
 
 Note: **README existence is NOT checked here.** Whether a package has a
 README is determined later, inside that package's own processing turn.
@@ -593,7 +602,7 @@ ISC License
 User: Update README, and in utils add a bencharks section, in cli fix the version badge
 
 1. Analyze structure → Monorepo detected (packages/ exists)
-2. Collect paths only → try `pnpm -r ls --depth -1` → queue: [core, utils, cli]
+2. Collect paths only → try `ynpx @yarn-tool/ws-pkg-summary --workspace` → queue: [core, utils, cli]
    (出錯 → fallback: record paths of configs, docs/, package dirs; no file contents read; README existence NOT checked yet; extra user tasks held, not started)
 3. Process core → read files now → check package.json description/keywords ✓ → README ✓ → next
 4. Process utils → package.json: description empty, keywords outdated → update (after confirmation)
