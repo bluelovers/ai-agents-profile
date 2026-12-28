@@ -41,6 +41,7 @@ jest --testPathPattern=foo.spec.ts   # script 僅跑全部，需個別指定時�
 > ```
 > 只需要型別檢查時跑 `tsc` / `pretest`；需要測試時跑 `test`（`pretest` 自動帶出 tsc）。
 > `test` 只在**工作收尾時**一次性執行；執行過 tsc/pretest 後不得緊接執行 `test`。
+> 型別測試、快照測試／更新、斷言測試共用同一個測試次數額度，**總共只執行一次**（而非各別執行一次），不得拆成多次執行。
 >
 > ```bash
 > # ✅ 正確：只需要型別檢查
