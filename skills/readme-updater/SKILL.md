@@ -118,7 +118,7 @@ internals) happen later, inside the turn where that item is processed.
 
 - **Title & Introduction** - Clear name, one-line description, badges
 - **Features** - Main functionality, advantages
-- **Installation** - Requirements, steps, dependencies
+- **Installation** - Requirements, steps, dependencies; CLI packages lead with executor examples (see CLI Package Usage)
 - **Usage** - Basic examples, common use cases
 - **API Documentation** - Main APIs or links to docs
 - **Configuration** - Options, environment variables, examples
@@ -131,6 +131,36 @@ internals) happen later, inside the turn where that item is processed.
 - **Changelog** - Or link to CHANGELOG.md
 - **FAQ**
 - **Related Resources**
+
+## CLI Package Usage (Executor-first)
+
+For packages that ship a CLI, show how to run it via a package executor
+(one-off runner, npx-style) **in preference to** an install instruction —
+the executor example comes first; an install step is only added when it
+is genuinely needed.
+
+- **Executor priority** - Explain the runners in this order: `ynpx` → `pnpm dlx` → `bunx` → `npx`.
+- **Vary the runner across examples** - Use a different executor in each example (do not repeat one runner everywhere), so readers see the alternatives.
+- **Other languages too** - The same executor-first concept applies to non-JS ecosystems: Python → `uvx` (e.g. `uvx --from git+https://github.com/bluelovers/mcp-retroarch mcp-retroarch`), or any ecosystem's standard one-off runner (`pipx run`, `docker run`, ...). Use the ecosystem's runner instead of an install step.
+
+```bash
+# 互動模式
+pnpm dlx fnm-migration
+
+# 預演：只列印將執行的安裝指令
+ynpx fnm-migration --dry-run --from v20.11.0 --to v22.14.0 --all
+
+# 不詢問 + 全部安裝
+bunx fnm-migration --no-prompt --from v20.11.0 --to v22.14.0 --all
+
+# 指定特定套件（規格照使用者輸入使用，不詢問版本號提示）
+npx fnm-migration --no-prompt --from v20.11.0 --to v22.14.0 --packages lodash@4.17.21
+```
+
+```bash
+# Python — uvx 執行器優先於安裝指令
+uvx --from git+https://github.com/bluelovers/mcp-retroarch mcp-retroarch
+```
 
 ## Monorepo Handling
 
