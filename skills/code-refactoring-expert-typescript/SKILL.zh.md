@@ -1340,6 +1340,8 @@ function mergeIgnoreFiles<K>(
 - **增強未來維護性** — 下游日後多讀一個執行期選項（如旗標或設定），只需把它加進指定鍵集合，**所有呼叫端零改動**——這是參數物件化 (Parameter Object) 與型別可追溯性 (Type Traceability) 的共同紅利。
 - **契約仍精確** — 指定鍵（`cwd`、`file_map` 維持必選，`ignoreFilesSnapshot` 維持可選）保留來源的選用性與唯讀語意，其餘鍵放寬為可選：下游只對真正消費的鍵提出要求，呼叫端直傳整份 `opts` 即可通過。
 
+> 📚 **Options 設計與正規化規則**：[Options Normalization 與參數設計規則](./references/options-normalization.md) —— 預設保留未知屬性 (Preserve by Default)、避免非必要預設值、正確性不依賴正規化 (Correctness Without Normalization)、語意命名 (Semantic Naming)、明確過濾 (Explicit Filtering)，與 Coding Agent 實作檢查清單。
+
 #### Replace any with Unknown + Type Guard
 
 ```typescript

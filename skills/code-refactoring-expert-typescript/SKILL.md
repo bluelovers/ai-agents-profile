@@ -1343,6 +1343,8 @@ function mergeIgnoreFiles<K>(
 - **Improves future maintainability** — when the downstream later reads one more runtime option (a flag or setting), only add it to the specified-key set; **every caller stays untouched** — the combined payoff of Parameter Object and Type Traceability.
 - **The contract stays precise** — the specified keys keep their source optionality and readonly semantics (`cwd` and `file_map` stay required, `ignoreFilesSnapshot` stays optional) while the remaining keys are relaxed to optional: the downstream only demands the keys it actually consumes, and the caller passes the whole `opts` straight through.
 
+> 📚 **Options design & normalization rules**: [Options Normalization & Parameter Design Rules](./references/options-normalization.md) — preserve unknown properties by default, avoid unnecessary defaults, correctness without normalization, semantic naming, explicit filtering, and a Coding Agent implementation checklist.
+
 #### Replace any with Unknown + Type Guard
 
 ```typescript
