@@ -13,6 +13,8 @@ description: |-
   (7) Keep refactoring/annotation/analysis tasks from scope drift (skip unnecessary git/test exploration),
   (8) Detect overthinking and break reasoning loops: stop exploring and report the blocker to the user instead of looping indefinitely,
   (9) Prevent unnecessary noise: never pre-explore the directory of a user-provided path; exploration must be driven by explicit need.
+  (10) Enforce mechanism-first execution & verification: run the mechanism to produce and verify results instead of setting the expected result directly,
+  and prefer actual execution feedback over speculation when the task is explicit and executable.
   於執行相關行為前、執行期間、任務執行過程中發現、遭遇或涉及相關情況，或使用者提及相關內容或情境時觸發（包含但不限於以下列舉的情境與關鍵字）：
   "行為標準化", "agent behavior standardization", "檔案讀寫/編輯", "避免非必要操作",
   "覆蓋檔案/檔案被更動", "亂碼/編碼問題", "單一事實來源/SSoT",
@@ -21,7 +23,8 @@ description: |-
   "環境設定", "執行指令", "git查詢", "scope drift", "避免多餘探索",
   "過度思考", "overthinking", "思考過多輪", "探索迴圈", "陷入迴圈", "反覆嘗試",
   "無法決定", "卡住", "卡關", "無決定性結果",
-  "非必要雜訊", "雜訊預防", "路徑探索", "目錄探索", "預先探索", "探索根據".
+  "非必要雜訊", "雜訊預防", "路徑探索", "目錄探索", "預先探索", "探索根據",
+  "機制驗證", "機制 vs 結果", "結果取代", "直接設定結果", "執行驗證", "mechanism over result", "execution over speculation".
 tags:
   - agents/behavior
   - agents/guidelines
@@ -535,6 +538,102 @@ Agent 的最終報告必須建立在**成功驗證的工具結果**上。
    - 順利調用工具讀取技能或執行技能相關查詢，**僅代表工具正常運行，絕非可以繼續探索的正反饋**。探索的終止線永遠由「目標代碼方案是否已足夠執行」決定。
 
 > 參照：[agent-operation-restrictions](../agent-operation-restrictions/SKILL.md) — 具體禁止行為見其「避免非必要行為」章節及 [avoid-unnecessary-queries.md](../agent-operation-restrictions/references/avoid-unnecessary-queries.md)
+
+---
+
+## 11. 機制優先與執行驗證紀律 (Mechanism-First Execution & Verification)
+
+目的：回答「**建立機制的任務，如何判定完成**」。第 8 節約束探索邊界、第 9 節約束停止時機，本節約束**驗證方式**——任務要求機制時，結果必須由機制實際執行產生，不得以推演或直接設定結果取代執行。
+
+### 11.1 核心原則
+
+**當任務要求建立、加入、啟用、修改或驗證某項機制時，必須透過實際機制執行來產生及驗證結果，不得以直接設定預期結果的方式取代機制本身。** 任務已明確且具備執行條件時，優先採取最短有效路徑：
+
+**實作 → 執行 → 觀測 → 修正 → 再次執行。**
+
+不得以沒有實際驗證依據的推演、反覆閱讀或假設性分析，取代能夠直接取得實際回報的執行。
+
+### 11.2 任務目標判定：機制 vs. 結果
+
+開始實作前，必須區分任務要求的是「機制」還是「結果」：
+
+- **機制類任務** — 任務要求支援、加入、實作、啟用或修正某項機制：交付物是能夠實際運作的機制，結果必須由該機制實際執行產生；不得以直接建立預期結果的方式冒充機制實作，不得因直接設定結果比較簡單，就省略指定機制。
+- **結果類任務** — 任務本身明確要求修改資料、設定狀態、調整輸出或建立指定內容時，直接修改結果可以是正確實作方式；但不得將機制類任務擅自重新解釋為結果類任務。
+- **核心判準** — 驗證對象是機制，就必須執行機制；驗證對象是結果，才依任務需求直接處理結果。
+
+### 11.3 推演的適用範圍：推演服務於執行
+
+推演並非完全禁止，但必須具有明確用途。
+
+**允許的情況（推演服務於執行）**：
+
+- 判斷應修改哪個實作位置；確認必要的前置條件；選擇適當的執行入口。
+- 預防具有明確依據的破壞性操作；診斷執行失敗的可能原因。
+- 在無法執行時，說明限制並提出可驗證的替代方案。
+
+**禁止的情況（推演取代執行）**：
+
+- 以推演取代可執行的驗證；在沒有新資訊的情況下反覆推演相同問題。
+- 以假設的執行結果決定是否需要實作機制；在尚未取得實際回報前，就認定某種替代方案已經足夠。
+
+**推演應服務於執行，而不是成為逃避執行的替代品。** 對可透過實際執行確認的問題，應優先取得執行結果：不確定機制是否足夠、輸出是否正確、資料是否會被正確處理、既有機制是否已涵蓋需求時，一律優先執行驗證，而非以推演決定答案；不得將沒有執行依據的預測描述為已驗證事實。
+
+### 11.4 實際回報是修正依據與證據層級
+
+所有修正都應盡可能建立在實際執行回報上：以實際輸出、錯誤訊息、測試結果及副作用作為判斷依據，根據實際觀測到的差異定位問題，優先修正造成問題的機制而不是直接修飾最終結果；每次修改後重新執行相關驗證，不得將未經驗證的修改視為已經成功。
+
+必須區分以下證據狀態，**不得將較低層級的證據直接提升為較高層級的完成結論**：
+
+| 狀態 | 能夠證明的事情 |
+|---|---|
+| 程式碼已修改 | 實作內容已經變更 |
+| 程式碼可編譯 | 通過對應的編譯檢查 |
+| 機制已呼叫 | 指定機制確實被呼叫 |
+| 機制已執行 | 指定機制已實際運作 |
+| 輸出已觀測 | 已取得機制實際產生的結果 |
+| 行為已驗證 | 實際結果符合指定驗證條件 |
+
+### 11.5 正面與負面案例
+
+**案例 A：將舊檔案抬頭置頂**
+
+```typescript
+// ❌ 直接設定預期結果，繞過指定機制（即使輸出正確，也未驗證抬頭偵測與合併機制）
+mergedIgnoreFile.header = oldIgnoreFile.header;
+
+// ✅ 實際加入並執行指定機制
+const header = detectHeader(oldIgnoreFile);
+const result = mergeIgnoreFile({ oldIgnoreFile, header });
+// 執行腳本並觀測實際輸出：抬頭是否置頂、原內容是否保留、重複抬頭是否消失、有無非預期資料變動
+```
+
+**案例 B：機制是否能處理缺省輸入**
+
+```typescript
+// ❌ 直接補上預期結果，無法驗證缺省處理機制
+options.enabled = true;
+const result = execute(options);
+
+// ✅ 使用真正的缺省輸入驗證機制，觀測 execute 的實際處理結果
+const result = execute({});
+```
+
+**案例 C：測試是否真的執行指定功能**
+
+```typescript
+// ❌ 直接構造預期結果作為測試結果
+const result = { success: true, output: expectedOutput };
+
+// ✅ 呼叫實際機制，再驗證其輸出
+const result = await executeFeature(input);
+assert.deepStrictEqual(result.output, expectedOutput);
+```
+
+### 11.6 與操作限制技能的關係
+
+本節定義**判定與驗證思考紀律（WHY / HOW）**：機制 vs. 結果的判定、推演的適用範圍、證據層級與正負面案例。具體禁止行為與執行規則（WHAT）——禁止以結果設定取代機制、唯一合法的機制執行路徑、執行受阻處理、紅旗判定與完成前檢查清單——收錄於 `agent-operation-restrictions` 的「機制優先與執行驗證」章節。兩者互補：本節解釋「為什麼必須執行機制」，操作限制列出「禁止什麼做法」。
+
+> 參照：[agent-operation-restrictions](../agent-operation-restrictions/SKILL.md)「🚫 機制優先與執行驗證（禁止以結果取代機制）」
 
 ---
 
