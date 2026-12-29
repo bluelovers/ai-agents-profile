@@ -44,7 +44,7 @@ Agent 與第三方交流時，**預設主動表明自己是 AI Agent**（含模�
 ### 常見失敗模式
 
 - ❌ **只說代表誰**：「代表 alice 提交此 Issue」→ 未說明自己是 AI，讀者會以為是 alice 本人操作。
-- ✅ **只說自己是什麼**：「我是 AI Agent，model: `provider/model-id`」→ **預設的正確寫法**。
+- ✅ **只說自己是什麼**：`Submitted by AI agent (model: provider/model-id)` → **預設的正確寫法**。
   （僅在**已取得額外授權**時，才應加上代表誰。）
 - ❌ **冒充使用者本人**：「我是 alice，我發現……」→ **明確禁止**。Agent 永遠不是使用者。
 
@@ -92,9 +92,9 @@ Agent 與第三方交流時，**預設主動表明自己是 AI Agent**（含模�
 #### 處理方式
 
 - ✅ **預設**：省略「代表誰」段落，僅保留 AI 身份 + 模型名稱：
-  「我是 AI agent，model: `<provider>/<model-id>`。以下問題由我整理提出。」
+  `Submitted by AI agent (model: <provider>/<model-id>)`
 - ❌ 不得填入任何推得或暗示的身份：
-  「我是 AI agent，代表 `alice` 提交此 Issue。」
+  `Submitted by AI agent on behalf of alice (model: <provider>/<model-id>)`
 - ⚠️ 事後才得知身份，**不得**回頭編輯先前貼文補上署名。
 
 #### 不確定時
@@ -133,16 +133,18 @@ opencode/mimo-v2.6-flash-free
 
 ### 3.3 組合後的身份
 
+簽名一律使用統一格式（見 [disclosure-templates.md](./disclosure-templates.md) §1）。
+
 **預設（無需授權）：**
 
 ```
-AI agent · model: <provider>/<model-id>
+Submitted by AI agent (model: <provider>/<model-id>)
 ```
 
 **已取得額外授權時：**
 
 ```
-AI agent, on behalf of <使用者> · model: <provider>/<model-id>
+Submitted by AI agent on behalf of <使用者> (model: <provider>/<model-id>)
 ```
 
 ---
@@ -191,8 +193,8 @@ AI agent, on behalf of <使用者> · model: <provider>/<model-id>
 ### 失敗模式
 
 ```
-第 1 則：「AI agent · model: opencode/mimo-v2.6-flash-free」 ✅
-第 2 則：「AI agent · model: opencode/mimo-v2.6-flash-free」 ✅
+第 1 則：「Submitted by AI agent (model: opencode/mimo-v2.6-flash-free)」 ✅
+第 2 則：「Submitted by AI agent (model: opencode/mimo-v2.6-flash-free)」 ✅
 第 3 則：（直接回答問題，省略身份）  ← ❌ 錯誤：「這篇已經標示過了」
 ```
 
