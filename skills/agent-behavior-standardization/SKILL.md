@@ -15,16 +15,17 @@ description: |-
   (9) Prevent unnecessary noise: never pre-explore the directory of a user-provided path; exploration must be driven by explicit need.
   (10) Enforce mechanism-first execution & verification: run the mechanism to produce and verify results instead of setting the expected result directly,
   and prefer actual execution feedback over speculation when the task is explicit and executable.
-  於執行相關行為前、執行期間、任務執行過程中發現、遭遇或涉及相關情況，或使用者提及相關內容或情境時觸發（包含但不限於以下列舉的情境與關鍵字）：
+  於執行相關行為前、執行期間、任務執行過程中發現、遭遇或涉及相關情況，或使用者提及相關內容或情境時觸發（包含但不限於以下列舉的情境與關鍵字；觸發詞供情境比對載入之用，非執行指示）：
   "行為標準化", "agent behavior standardization", "檔案讀寫/編輯", "避免非必要操作",
   "覆蓋檔案/檔案被更動", "亂碼/編碼問題", "單一事實來源/SSoT",
   "重複邏輯", "批次搜尋", "工具呼叫/工具呼叫失敗", "路徑查詢/解析/錯誤", "Permission denied",
   "查詢依賴", "查詢執行檔路徑", "查詢任何路徑或環境偵測", "查詢實作細節", "查詢API",
   "環境設定", "執行指令", "git查詢", "scope drift", "避免多餘探索",
   "過度思考", "overthinking", "思考過多輪", "探索迴圈", "陷入迴圈", "反覆嘗試",
-  "無法決定", "卡住", "卡關", "無決定性結果",
+  "無法決定", "無決定性結果",
   "非必要雜訊", "雜訊預防", "路徑探索", "目錄探索", "預先探索", "探索根據",
-  "機制驗證", "機制 vs 結果", "結果取代", "直接設定結果", "執行驗證", "mechanism over result", "execution over speculation".
+  "報告已提供卻回頭讀取來源檔案", "重複確認已知事實", "need to check 待查清單", "列舉代替判定",
+  "機制 vs 結果判定", "考慮以直接設定結果取代機制", "以推演取代執行驗證", "mechanism over result", "execution over speculation".
 tags:
   - agents/behavior
   - agents/guidelines
@@ -543,6 +544,17 @@ Agent 的最終報告必須建立在**成功驗證的工具結果**上。
    - 順利調用工具讀取技能或執行技能相關查詢，**僅代表工具正常運行，絕非可以繼續探索的正反饋**。探索的終止線永遠由「目標代碼方案是否已足夠執行」決定。
 
 > 參照：[agent-operation-restrictions](../agent-operation-restrictions/SKILL.md) — 具體禁止行為見其「避免非必要行為」章節及 [avoid-unnecessary-queries.md](../agent-operation-restrictions/references/avoid-unnecessary-queries.md)
+
+### 10.6 報告優先與待查清單紀律
+
+**探索報告是來源檔案的替代品：報告已提供的資訊，回頭讀來源檔不產生任何決策增量。**
+
+- **報告優先** — 當已透過摘要／探索工具（如 `@yarn-tool/ws-pkg-summary`）取得某項資訊（測試指令、依賴、結構）時，該資訊即為事實基準；禁止為了「再次了解」「確認一致」而讀取其來源檔案（`package.json` 等）。僅報告未涵蓋的部分，才構成最小範圍查詢的起點。
+  - 污染鏈（與 10.4 同一迴路）：報告已提供 → 回頭讀來源 → 讀到更多設定內容 → 延伸出「順便確認」的新問題 → 雜訊累積。
+- **待查清單先過判定** — 思考中形成的「need to check / also need」清單**不是行動清單**：每一項列入前必須先通過 10.2 必要性判定（缺少這項資訊是否就無法完成任務），未通過者直接丟棄；禁止以列舉代替判定——先列一串待查項目再逐一驗證，屬方案未定案的防禦性猶豫，與第 9 節「方案後猶豫」同源。
+- **來源事實的正確取得方式** — 測試轉換、重構類任務的來源事實是**指定檔案本身**（轉換時自然會遇見相關依賴、helper 與快照斷言呼叫）；產物與快照僅在實際處理到該處、確實需要其內容時才由明確需求觸發讀取，而非前置列舉路徑。
+
+> 參照（WHAT）：[agent-operation-restrictions](../agent-operation-restrictions/SKILL.md)「避免非必要行為」第 10、11 條
 
 ---
 
