@@ -6,7 +6,7 @@
 
 > 將 `<skill name>` 替換為 `skills/` 目錄下的目標技能名稱。
 
-可使用 `gh skill install bluelovers/ai-agents-profile skills/<skill name>` 來安裝此倉庫內的技能 (Skill)；
+可使用 `gh skill install bluelovers/ai-agents-profile skills/<skill name> --agent opencode` 來安裝此倉庫內的技能 (Skill)；
 
 可使用 `gh skill preview bluelovers/ai-agents-profile skills/<skill name> --allow-hidden-dirs` 來預覽此倉庫內的技能 (Skill)；
 
